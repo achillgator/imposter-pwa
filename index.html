@@ -51,8 +51,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <main id="home" class="wrap">
 <style>
 .hero{background:var(--t0);color:var(--on);border-radius:22px;padding:20px 20px 0;overflow:hidden;position:relative}
-.hero h1{font-size:52px}.hero p{max-width:26ch;margin-top:6px}
-.crowd{display:flex;margin:14px -6px -14px}.crowd svg{flex:1;margin:0 -3px}.crowd svg:nth-child(even){transform:translateY(-9px)}
+.hero h1{font-size:52px;text-box:trim-start cap alphabetic}.hero p{max-width:26ch;margin-top:8px}
+.crowd{display:flex;margin:16px -2px -14px}.crowd svg{flex:1;margin:0 -3px}.crowd svg:nth-child(even){transform:translateY(-9%)}
 section{margin-top:32px}.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 .step{display:flex;align-items:center;gap:4px}.step button{width:44px;height:44px;border-radius:50%;background:var(--pill);color:var(--on);box-shadow:0 0 0 1.5px var(--edge);font-size:24px;line-height:1}
 .step button:focus-visible{box-shadow:var(--ring)}.step output{font-weight:600;font-size:24px;min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
@@ -61,14 +61,15 @@ section{margin-top:32px}.head{display:flex;align-items:center;justify-content:sp
 .pl input{width:100%;height:44px;border:0;border-radius:99px;background:var(--pill);padding:0 14px;font-weight:600}.pl input::placeholder{color:#6b6b6b;font-weight:400}
 .pl .dx{position:absolute;top:4px;right:4px;width:44px;height:44px;border-radius:50%}.pl .fb{display:block;position:relative;border-radius:18px;padding:0;margin-bottom:8px}.pl .fb svg{margin:0}.fb i{position:absolute;right:-8px;bottom:-4px;width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid #1c1c1c;display:grid;place-items:center}.pl .fb i svg{width:13px}
 .warn{background:#F3CF6B;color:#1C1C1C;border-radius:18px;padding:12px 16px;margin-top:12px;font-size:15px;font-weight:600}
-.howb{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;margin-top:12px;border-radius:99px;background:#1C1C1C;color:#F4F1EA;font-weight:600;font-size:15px}
+.howb{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:99px;background:#1C1C1C;color:#F4F1EA;font-weight:600;font-size:15px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.acts:has(#inst:not([hidden])) .howb{flex:1 1 auto;justify-content:center;padding:0 12px}
 .upd{display:flex;align-items:center;gap:12px;background:#F3CF6B;color:#1C1C1C;border-radius:18px;padding:10px 10px 10px 16px;margin-bottom:12px;font-size:15px}.upd span{flex:1}.upd b{display:block;font-weight:600}.upd button{min-height:44px;padding:0 18px;border-radius:99px;background:#1C1C1C;color:#F4F1EA;font-weight:600}
 .steps{margin:0 0 16px;padding:0;list-style:none;display:grid;gap:8px;counter-reset:s}.steps li{counter-increment:s;display:flex;gap:12px;align-items:center;background:var(--surface);border-radius:14px;padding:12px 14px;font-size:16px}.steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--surface);display:grid;place-items:center;font-weight:600;font-size:15px}.steps b{font-weight:600}.steps .ic{margin:0 2px}
 @media(min-width:560px){#players{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 <div class="upd" id="upd" role="status" hidden><span><b>Update ready</b>Your players, scores and packs stay.</span><button data-a="update">Update</button></div>
 <div id="t-play">
-<header class="hero"><h1>Imposter</h1><p>Everyone gets a word. The imposter's is a little off.</p><button class="howb" data-a="how" data-ic="quiet" data-s="18">How to play</button> <button class="howb" data-a="install" data-ic="phone" data-s="18" id="inst" hidden>Add to iPhone</button><div class="crowd" id="crowd" aria-hidden="true"></div></header>
+<header class="hero"><h1>Imposter</h1><p>Everyone gets a word. The imposter's is a little off.</p><div class="acts"><button class="howb" data-a="how" data-ic="quiet" data-s="18">How to play</button><button class="howb" data-a="install" data-ic="phone" data-s="18" id="inst" hidden>Add to iPhone</button></div><div class="crowd" id="crowd" aria-hidden="true"></div></header>
 <button class="sum" data-a="tab" data-v="set" id="sum"></button>
 
 <section aria-labelledby="h-pl"><div class="head"><h2 id="h-pl">Players</h2><div class="step"><button data-a="less" id="less" aria-label="Remove a player">−</button><output id="num"></output><button data-a="more" id="more" aria-label="Add a player">+</button></div></div>
@@ -96,10 +97,11 @@ section{margin-top:32px}.head{display:flex;align-items:center;justify-content:sp
 .score{display:grid;gap:4px;list-style:none;margin:0;padding:0}.score li{display:flex;align-items:center;gap:12px;padding:6px 16px 6px 8px;border-radius:14px}.score li:nth-child(odd){background:var(--raised)}.score svg{width:36px;flex:none}.score span{flex:1;overflow-wrap:anywhere;font-weight:600}.score em{font-style:normal;font-size:14px;color:var(--muted)}.score b{font-weight:600;font-size:22px;font-variant-numeric:tabular-nums}
 .link{color:var(--muted);font-size:14px;min-height:44px;text-decoration:underline;text-underline-offset:4px}
 #home{min-height:100dvh;display:flex;flex-direction:column;padding-bottom:0}#home>div>section:first-of-type{margin-top:8px}#home>#t-play>section:first-of-type{margin-top:28px}
-.dock{position:sticky;bottom:0;margin-top:auto;padding:8px 0 max(12px,calc(var(--sb) - 10px));background:var(--surface);z-index:10;display:flex;gap:10px}.dock .tabs{flex:3}.dock .btn{flex:2;width:auto;padding:0 12px}
+.dock{position:sticky;bottom:0;margin-top:auto;padding:28px 0 max(16px,calc(var(--sb) - 10px));background:linear-gradient(transparent,var(--surface) 60%);z-index:10;pointer-events:none}
+.pill{pointer-events:auto;display:flex;align-items:center;gap:8px;width:min(100%,300px);margin:auto;padding:4px;border-radius:99px;background:var(--nav);box-shadow:0 6px 20px #0006}.pill .btn{flex:1;width:auto;min-height:44px;padding:0 16px}
 .sum{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;margin-top:12px;padding:8px 16px;border-radius:18px;background:var(--raised);font-size:15px;text-align:left}.sum u{flex:none;color:var(--muted);text-underline-offset:3px}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:2px;border-radius:20px;background:var(--nav);color:#F4F1EA}.tabs button{min-height:48px;border-radius:18px;padding:0;font-weight:600;font-size:11px;line-height:1.2;display:grid;place-content:center;justify-items:center;gap:3px;transition:background .15s}
-.tabs [aria-current]{background:var(--pill);color:var(--on)}
+.tabs{display:flex;gap:8px;color:#BDBDBD}.tabs button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;transition:background .15s}
+.tabs [aria-current]{background:#626262;color:#fff}
 </style>
 <div id="t-packs" hidden>
 <section aria-labelledby="h-w"><div class="head"><h2 id="h-w">Word packs</h2><button class="link" id="allbtn" data-a="all"></button></div>
@@ -126,7 +128,7 @@ section{margin-top:32px}.head{display:flex;align-items:center;justify-content:sp
 
 
 </div>
-<div class="dock"><nav class="tabs" aria-label="Game setup"><button data-a="tab" data-v="play" data-ic="play">Play</button><button data-a="tab" data-v="packs" data-ic="packs">Packs</button><button data-a="tab" data-v="set" data-ic="set">Settings</button></nav><button class="btn" data-a="deal" id="deal" data-ic="deal" aria-label="Deal the words">Deal</button></div>
+<div class="dock"><div class="pill"><nav class="tabs" aria-label="Game setup"><button data-a="tab" data-v="play" data-ic="players" data-s="22" aria-label="Play"></button><button data-a="tab" data-v="packs" data-ic="packs" data-s="22" aria-label="Packs"></button><button data-a="tab" data-v="set" data-ic="set" data-s="22" aria-label="Settings"></button></nav><button class="btn" data-a="deal" id="deal" aria-label="Deal the words">Deal</button></div></div>
 </main>
 
 <style>
@@ -412,7 +414,7 @@ pass:'<rect x="7.5" y="3" width="9" height="18" rx="2"/><path d="M11 17.5h2M4.5 
 caught:'<circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16l5 5M7.5 10.8l2.2 2.2 4-4.5"/>',
 phone:'<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.500v6.500M9 11.300l3 3 3-3M10.500 18h3"/>',
 share:'<path d="M12 14.500V3M8 6.500 12 2.700l4 3.800M8.500 10H7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1.500"/>',
-play:'<path d="M5.500 4.800v14.400a1 1 0 0 0 1.500.900l12-7.200a1 1 0 0 0 0-1.800l-12-7.200a1 1 0 0 0-1.500.900z"/>',
+players:'<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M15.500 4.700a3.500 3.500 0 0 1 0 6.600M18 14.200a6.500 6.500 0 0 1 3.500 5.800"/>',
 packs:'<path d="M12 3l9 4.800-9 4.800-9-4.800zM3.500 12.200 12 16.700l8.500-4.500M3.500 16.500 12 21l8.500-4.500"/>',
 set:'<path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/>',
 back:'<path d="M19 12H5M11.500 5.500 5 12l6.500 6.500"/>',
@@ -670,7 +672,7 @@ function change(fn,msg){
 }
 function toast(text,back){
   clearTimeout(tt);undo=back;const t=$('#toast');t.innerHTML=`<span>${esc(text)}</span>${back?'<button data-a="undo">Undo</button>':''}<button data-a="hidetoast" aria-label="Close">${ic('x',18)}</button>`;
-  t.hidden=false;t.style.bottom=S.view==='home'?$('.dock').offsetHeight+4+'px':'calc(16px + var(--sb))';tt=setTimeout(A.hidetoast,8000);
+  t.hidden=false;t.style.bottom=S.view==='home'?$('.dock').offsetHeight-20+'px':'calc(16px + var(--sb))';tt=setTimeout(A.hidetoast,8000);
 }
 function render(){
   const h=S.view==='home';$('#home').hidden=!h;$('#stage').hidden=h;
@@ -731,12 +733,12 @@ const mc=(k,t,w,odd)=>`<div class="mc ${odd?'odd':''}">${face(k,odd,t)}${w}</div
 const HOW=[
 [0,'Find the imposter',()=>mc(0,5,'Coffee')+mc(5,5,'Tea',1)+mc(11,0,'Coffee'),'<p>Everyone gets the same secret word except the imposter. Theirs is close, but not the same. Listen to the clues and work out who it is.</p>'],
 [1,'Add your players',()=>[0,3,8,12].map(k=>face(k,0,1)).join(''),'<p>Set how many are playing, from 3 to 16, and type their names. Tap a face to pick a different one and change its colors.</p>'],
-[2,'Pick your packs',()=>['food','games','movies','sports','marvel'].map(tl).join(''),'<p>Turn packs on or off in the Packs tab. Open one to see, change or add words. You can also type your own list.</p>'],
+[2,'Pick your packs',()=>['food','games','movies','sports','marvel'].map(tl).join(''),`<p>Turn packs on or off in the <span style="white-space:nowrap">${ic('packs')} Packs tab.</span> Open one to see, change or add words. You can also type your own list.</p>`],
 [3,'Look in secret',()=>`<div class="orb" style="width:180px">${face(1,0,3).replace('<svg','<svg style="width:70%"')}<svg class="ring" viewBox="0 0 100 100" style="position:absolute;inset:0;width:100%;transform:rotate(-90deg)"><circle class="tr" cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="46" pathLength="1" stroke-dasharray=".7 1"/></svg></div>`,'<p>Tap Deal and pass the phone. Tap your name, then hold to see your word. It hides after 8 seconds.</p><p>If you don\'t know the word, tap "I don\'t know this word" and everyone gets new ones.</p>'],
 [4,'Give clues',()=>`<div class="say">I need it every morning.</div>${face(9,0,4)}`,'<p>The app picks who goes first. Go around the circle and say one clue about your word. Too obvious helps the imposter. Too vague makes you look guilty.</p>'],
 [0,'Vote out loud',()=>[2,6,15].map(k=>face(k,0,0)).join(''),'<p>Talk it over, then everyone points at who they think it is. This part is all you. The app stays out of it.</p>'],
 [2,'Reveal and score',()=>face(13,1,2)+tl('caught')+tl('away'),'<p>Tap Reveal the imposter, then say if they were caught.</p><p><b>Caught:</b> everyone else gets 1 point.<br><b>Got away:</b> the imposter gets 2.</p>'],
-[1,'Change the rules',()=>'','<ul><li><b>What the imposter sees</b>A similar word, or just a hint. You pick if they know it\'s them.</li><li><b>How close the words are</b>Easy, Medium or Hard.</li><li><b>How many imposters</b>1 to 3, or a secret number.</li><li><b>Extras</b>Play to a winning score, or give a caught imposter a last chance.</li></ul><p>It\'s all in the Settings tab.</p>']];
+[1,'Change the rules',()=>'','<ul><li><b>What the imposter sees</b>A similar word, or just a hint. You pick if they know it\'s them.</li><li><b>How close the words are</b>Easy, Medium or Hard.</li><li><b>How many imposters</b>1 to 3, or a secret number.</li><li><b>Extras</b>Play to a winning score, or give a caught imposter a last chance.</li></ul><p>It\'s all in the <span style="white-space:nowrap">'+ic('set')+' Settings tab.</span></p>']];
 function how(){
   const d=$('#how');let at=0;
   d.innerHTML=`<div class="ht"><div class="bars" role="img" aria-label="Step 1 of ${HOW.length}">${HOW.map(()=>'<i></i>').join('')}</div><button id="hx" aria-label="Close">${ic('x',22)}</button></div><div class="hs" tabindex="0" aria-label="Steps">${HOW.map(([,t,v,b],i)=>`<section aria-label="Step ${i+1} of ${HOW.length}"><div class="hv" aria-hidden="true">${v()}</div><h2>${t}</h2>${b}</section>`).join('')}</div><div class="hf"><button class="btn two" id="hb">Back</button><button class="btn" id="hn">Next</button></div>`;
