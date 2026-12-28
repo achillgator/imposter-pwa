@@ -29,7 +29,8 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{background:var(--surface)}
-body::before{content:"";position:fixed;inset:0 0 auto;height:var(--st);background:var(--surface);z-index:6}
+/* iOS colors the area behind the clock from a solid bar pinned to the top. Without one it blurs the page there. See paint(). */
+.strip{position:fixed;top:0;left:0;width:100%;height:max(12px,var(--st));z-index:20}
 body{margin:0;background:var(--surface);color:var(--ink);font:400 16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--disp);font-weight:600;text-transform:uppercase;line-height:1;text-wrap:balance}
 h2{font-size:28px}h3{font-size:20px}h1:focus,h2:focus{outline:0}
@@ -68,6 +69,7 @@ section{margin-top:32px}.head{display:flex;align-items:center;justify-content:sp
 <div class="upd" id="upd" role="status" hidden><span><b>Update ready</b>Your players, scores and packs stay.</span><button data-a="update">Update</button></div>
 <div id="t-play">
 <header class="hero"><h1>Imposter</h1><p>Everyone gets a word. The imposter's is a little off.</p><button class="howb" data-a="how" data-ic="quiet" data-s="18">How to play</button> <button class="howb" data-a="install" data-ic="phone" data-s="18" id="inst" hidden>Add to iPhone</button><div class="crowd" id="crowd" aria-hidden="true"></div></header>
+<button class="sum" data-a="tab" data-v="set" id="sum"></button>
 
 <section aria-labelledby="h-pl"><div class="head"><h2 id="h-pl">Players</h2><div class="step"><button data-a="less" id="less" aria-label="Remove a player">−</button><output id="num"></output><button data-a="more" id="more" aria-label="Add a player">+</button></div></div>
 <div id="players"></div><p class="warn dup" role="status" hidden></p><p class="soft" style="margin-top:10px">Tap a face to change it.</p></section>
@@ -94,9 +96,9 @@ section{margin-top:32px}.head{display:flex;align-items:center;justify-content:sp
 .score{display:grid;gap:4px;list-style:none;margin:0;padding:0}.score li{display:flex;align-items:center;gap:12px;padding:6px 16px 6px 8px;border-radius:14px}.score li:nth-child(odd){background:var(--raised)}.score svg{width:36px;flex:none}.score span{flex:1;overflow-wrap:anywhere;font-weight:600}.score em{font-style:normal;font-size:14px;color:var(--muted)}.score b{font-weight:600;font-size:22px;font-variant-numeric:tabular-nums}
 .link{color:var(--muted);font-size:14px;min-height:44px;text-decoration:underline;text-underline-offset:4px}
 #home{min-height:100dvh;display:flex;flex-direction:column;padding-bottom:0}#home>div>section:first-of-type{margin-top:8px}#home>#t-play>section:first-of-type{margin-top:28px}
-.dock{position:sticky;bottom:0;margin-top:auto;padding:12px 0 max(12px,var(--sb));background:var(--surface);z-index:10;display:grid;gap:12px}
-.sum{display:block;width:100%;min-height:40px;font-size:14px;color:var(--muted);margin-bottom:4px}.sum u{color:var(--ink);text-underline-offset:3px;margin-left:4px}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:99px;background:var(--nav);color:#F4F1EA}.tabs button{min-height:48px;border-radius:99px;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .15s}
+.dock{position:sticky;bottom:0;margin-top:auto;padding:8px 0 max(12px,calc(var(--sb) - 10px));background:var(--surface);z-index:10;display:flex;gap:10px}.dock .tabs{flex:3}.dock .btn{flex:2;width:auto;padding:0 12px}
+.sum{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;margin-top:12px;padding:8px 16px;border-radius:18px;background:var(--raised);font-size:15px;text-align:left}.sum u{flex:none;color:var(--muted);text-underline-offset:3px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:2px;border-radius:20px;background:var(--nav);color:#F4F1EA}.tabs button{min-height:48px;border-radius:18px;padding:0;font-weight:600;font-size:11px;line-height:1.2;display:grid;place-content:center;justify-items:center;gap:3px;transition:background .15s}
 .tabs [aria-current]{background:var(--pill);color:var(--on)}
 </style>
 <div id="t-packs" hidden>
@@ -124,8 +126,7 @@ section{margin-top:32px}.head{display:flex;align-items:center;justify-content:sp
 
 
 </div>
-<div class="dock"><div id="go"><button class="sum" data-a="tab" data-v="set" id="sum"></button><button class="btn" data-a="deal" id="deal" data-ic="deal">Deal the words</button></div>
-<nav class="tabs" aria-label="Game setup"><button data-a="tab" data-v="play" data-ic="play">Play</button><button data-a="tab" data-v="packs" data-ic="packs">Packs</button><button data-a="tab" data-v="set" data-ic="set">Settings</button></nav></div>
+<div class="dock"><nav class="tabs" aria-label="Game setup"><button data-a="tab" data-v="play" data-ic="play">Play</button><button data-a="tab" data-v="packs" data-ic="packs">Packs</button><button data-a="tab" data-v="set" data-ic="set">Settings</button></nav><button class="btn" data-a="deal" id="deal" data-ic="deal" aria-label="Deal the words">Deal</button></div>
 </main>
 
 <style>
@@ -170,11 +171,11 @@ transition:transform .15s}.card:active{transform:scale(.96)}
 .row .pko{flex:1;display:flex;align-items:center;gap:14px;text-align:left;min-height:48px;border-radius:12px}.pko>span{flex:1;overflow-wrap:anywhere}.pko .ic:last-child{color:var(--muted)}#packs{display:grid;gap:8px}
 .wg{background:var(--raised);border-radius:18px;padding:10px 14px 14px;margin-top:12px}.wg header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.wg header button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;margin-right:-8px}
 .ws{display:flex;flex-wrap:wrap;gap:8px}.tw{display:inline-flex;flex-wrap:wrap;background:var(--surface);border-radius:22px;max-width:100%}.tw button{min-height:44px;padding:0 14px;border-radius:99px;font-size:15px;font-weight:600;overflow-wrap:anywhere}.tw button+button{padding-left:4px}.tw button+button::before{content:"/";color:var(--muted);margin-right:9px;font-weight:400}.add{min-height:44px;padding:0 16px;border-radius:99px;box-shadow:inset 0 0 0 2px var(--outline);font-weight:600;font-size:15px}.add:focus-visible{box-shadow:var(--ring)}
-.me{position:sticky;top:calc(8px + var(--st));z-index:5;display:flex;align-items:center;gap:16px;border-radius:22px;padding:16px;color:#1C1C1C;margin-top:16px;transition:background .2s}.me>svg{width:96px;flex:none}.me input{flex:1;width:100%;min-height:52px;border:0;border-radius:99px;background:#fff;color:#1c1c1c;padding:0 18px;font-weight:600;font-size:17px}
+.me{position:sticky;top:calc(16px + var(--st));z-index:5;display:flex;align-items:center;gap:16px;border-radius:22px;padding:16px;color:#1C1C1C;margin-top:16px;transition:background .2s}.me>svg{width:96px;flex:none}.me input{flex:1;width:100%;min-height:52px;border:0;border-radius:99px;background:#fff;color:#1c1c1c;padding:0 18px;font-weight:600;font-size:17px}
 .faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}.faces button{border-radius:18px;padding:8px;background:var(--raised)}.faces svg{display:block;width:100%}.faces [aria-checked=true]{background:var(--ink)}
 .sw{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.sw button{height:48px;border-radius:14px;display:grid;place-items:center;color:#1C1C1C;box-shadow:0 0 0 1.5px var(--edge)}.sw button:focus-visible{box-shadow:var(--ring)}.sw [aria-checked=true]{box-shadow:0 0 0 3px var(--surface),0 0 0 6px var(--ink)}
 .chance{border-radius:18px;background:#F3CF6B;color:#1C1C1C;padding:18px;margin:4px 0 16px;display:grid;gap:12px}.chance .btn{background:#1C1C1C;color:#F4F1EA}
-#how{position:fixed;inset:0;width:100%;height:100%;max-height:none;margin:0;padding:0;border-radius:0;color:#1C1C1C;transition:background .35s;animation:none;overflow:hidden}#how[open]{display:flex;flex-direction:column}
+#how{position:fixed;inset:0;width:100%;height:100%;max-height:none;margin:0;padding:0;border-radius:0;color:#1C1C1C;animation:none;overflow:hidden}#how::backdrop{background:none}#how[open]{display:flex;flex-direction:column}
 .ht{display:flex;align-items:center;gap:12px;padding:calc(16px + var(--st)) 16px 16px;width:100%;max-width:640px;margin:auto}.bars{flex:1;display:flex;gap:5px}.bars i{flex:1;height:6px;border-radius:99px;background:#1c1c1c2e}.bars .on{background:#1C1C1C}.ht button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
 .hs{flex:1;display:flex;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;outline:0}.hs::-webkit-scrollbar{display:none}.hs>section{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;margin:0;padding:8px 24px;overflow:hidden auto;display:grid;align-content:center;justify-items:center;text-align:center;gap:16px}.hs h2{font-size:44px}.hs p{margin:0;font-size:18px;line-height:1.5;max-width:34ch}
 .hs ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;text-align:left;max-width:420px}.hs li{background:#ffffff8c;border-radius:14px;padding:12px 16px;font-size:16px}.hs li b{font-weight:600;display:block}
@@ -510,12 +511,11 @@ function drawDup(){
 function drawSum(){
   const n=live().length,c=cnt(),m=MODES.find(m=>m[0]===S.mode)[1].replace('Similar word, ','').replace('No word, j','J'),b=$('#sum');
   b.dataset.v=n?'set':'packs';
-  b.innerHTML=n?`${m[0].toUpperCase()+m.slice(1)}${S.mode==='hint'?'':', '+S.diff+' words'}, ${c==='r'?'random imposters':c>1?c+' imposters':'1 imposter'} <u>Change</u>`:'Turn on at least one word pack <u>Open packs</u>';
+  b.innerHTML=n?`<span>${m[0].toUpperCase()+m.slice(1)}${S.mode==='hint'?'':', '+S.diff+' words'}, ${c==='r'?'random imposters':c>1?c+' imposters':'1 imposter'}</span><u>Change</u>`:'<span>Turn on at least one word pack</span><u>Open packs</u>';
 }
 function drawTab(){
   for(const t of ['play','packs','set'])$('#t-'+t).hidden=S.tab!==t;
   document.querySelectorAll('.tabs button').forEach(b=>b.dataset.v===S.tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  $('#go').hidden=S.tab!=='play';
 }
 function drawGame(){
   $('#modes').innerHTML=MODES.map(([v,a,b])=>`<button class="opt" role="radio" aria-checked="${S.mode===v}" data-a="mode" data-v="${v}"><i></i><span><b>${a}</b><span>${b}</span></span>${ic(v,26)}</button>`).join('');
@@ -594,7 +594,7 @@ function deal(){
   // With only a hint, going first is brutal, so an imposter is half as likely to start. Never zero, or starting would prove innocence.
   const start=S.mode==='hint'?ids.flatMap(i=>imp.includes(i)?[i]:[i,i]):ids;
   S.round={pack:{id:pk.id,name:pk.name},real,fake,diff:S.diff,hint:x.g.h,mode:S.mode,imp,secret:c==='r'?cap():0,first:one(start),seen:[],res:{},guess:{},last:S.last,open:false};
-  go('deal');
+  S.tab='play';go('deal');
 }
 function commit(){const r=S.round;if(r&&Object.keys(r.res).length){for(const p of S.players){const g=gain(p);if(g)S.scores[p.id]=(S.scores[p.id]||0)+g}S.played++}S.round=null}
 
@@ -677,8 +677,15 @@ function render(){
   if(h){$('#stage').innerHTML='';home()}else{$('#stage').innerHTML=V[S.view]();if(S.view==='list')tally();if(S.view==='me')drawDup();$('#stage').classList.toggle('enter',entered&&!fresh)}
   entered=fresh=false;
 }
+// Match the top strip to the screen. iOS only looks again when the strip is a new element, so swap it instead of recoloring it.
+function paint(){
+  const h=$('#how'),p=open&&S.round&&byId(open),host=h.open?h:document.body,c=h.open?HEX[h.dataset.c]:p?colour(p):'var(--surface)',old=$('.strip');
+  if(old&&old.parentNode===host&&old.dataset.c===c)return;
+  document.querySelectorAll('.strip').forEach(e=>e.remove());
+  const e=document.createElement('div');e.className='strip';e.dataset.c=c;e.style.backgroundColor=c;host.append(e);
+}
 const calm=()=>{clearTimeout(hideT);clearInterval(tickT)};
-function go(v){calm();peek=false;S.view=v;open=null;$('#over').innerHTML='';save();A.hidetoast();entered=true;render();scrollTo(0,0);if(v!=='home')$('#stage h2[tabindex]')?.focus({preventScroll:true})}
+function go(v){calm();peek=false;S.view=v;open=null;$('#over').innerHTML='';save();A.hidetoast();entered=true;render();paint();scrollTo(0,0);if(v!=='home')$('#stage h2[tabindex]')?.focus({preventScroll:true})}
 function tally(){const g=parse($('#d-text').value,'x'),n=nWords(g),loose=g.find(x=>x.h==='x');$('#d-count').textContent=!n?'Add at least two words.':g.length>1?`${n} words in ${g.length} groups.`:`${n} words. ${loose?'Any two can be drawn together.':'All in one group.'}`}
 
 // The secret card looks the same for everyone, so a glance from across the room gives nothing away.
@@ -689,7 +696,7 @@ function secret(){
   $('#over').innerHTML=`<div class="secret ${shown?'shown':''}" role="dialog" aria-modal="true" aria-label="${esc(nm(p))}'s card" style="background:${colour(p)}">${shown?
   `<div><div class="mid" style="position:relative"><p>${hint?'Your hint':'Your word'}</p><p class="word" tabindex="-1" style="font-size:${size}px;max-width:100%">${esc(w)}</p>${packTag()}<p>${line}</p><div class="fresh now" style="position:absolute;inset:0;pointer-events:none">${burst()}</div></div><div class="stack"><p>Hides in <b id="left">8</b></p><div class="cd"><i></i></div><button class="btn" data-a="hide">${ic('pass')}Hide and pass it on</button><button class="btn bare" data-a="redeal">I don't know this word</button></div></div>`:
   `<div class="hb"><div class="mid"><div class="orb" data-hold>${pf(p)}<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="tr" cx="50" cy="50" r="46"/><circle class="go" cx="50" cy="50" r="46" pathLength="1"/></svg></div><h2 tabindex="-1">${esc(nm(p))}</h2><p>${peek?'Hidden again. Need another look?':r.seen.includes(p.id)?'This card was already opened once.':'Make sure nobody else can see the screen.'}</p></div><div class="stack"><button class="btn holdb" data-hold>${ic('hold')}Hold to see your word</button>${peek?`<button class="btn two" data-a="hide">${ic('pass')}Pass it on</button>`:'<button class="btn bare" data-a="close">That\'s not me</button>'}</div></div>`}</div>`;
-  hush=Date.now()+350;$('#over [tabindex]')?.focus({preventScroll:true});
+  paint();hush=Date.now()+350;$('#over [tabindex]')?.focus({preventScroll:true});
 }
 // A word stays up for 8 seconds, then covers itself.
 function cover(){calm();shown=false;secret()}
@@ -725,7 +732,7 @@ const HOW=[
 [0,'Find the imposter',()=>mc(0,5,'Coffee')+mc(5,5,'Tea',1)+mc(11,0,'Coffee'),'<p>Everyone gets the same secret word except the imposter. Theirs is close, but not the same. Listen to the clues and work out who it is.</p>'],
 [1,'Add your players',()=>[0,3,8,12].map(k=>face(k,0,1)).join(''),'<p>Set how many are playing, from 3 to 16, and type their names. Tap a face to pick a different one and change its colors.</p>'],
 [2,'Pick your packs',()=>['food','games','movies','sports','marvel'].map(tl).join(''),'<p>Turn packs on or off in the Packs tab. Open one to see, change or add words. You can also type your own list.</p>'],
-[3,'Look in secret',()=>`<div class="orb" style="width:180px">${face(1,0,3).replace('<svg','<svg style="width:70%"')}<svg class="ring" viewBox="0 0 100 100" style="position:absolute;inset:0;width:100%;transform:rotate(-90deg)"><circle class="tr" cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="46" pathLength="1" stroke-dasharray=".7 1"/></svg></div>`,'<p>Tap Deal the words and pass the phone. Tap your name, then hold to see your word. It hides after 8 seconds.</p><p>If you don\'t know the word, tap "I don\'t know this word" and everyone gets new ones.</p>'],
+[3,'Look in secret',()=>`<div class="orb" style="width:180px">${face(1,0,3).replace('<svg','<svg style="width:70%"')}<svg class="ring" viewBox="0 0 100 100" style="position:absolute;inset:0;width:100%;transform:rotate(-90deg)"><circle class="tr" cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="46" pathLength="1" stroke-dasharray=".7 1"/></svg></div>`,'<p>Tap Deal and pass the phone. Tap your name, then hold to see your word. It hides after 8 seconds.</p><p>If you don\'t know the word, tap "I don\'t know this word" and everyone gets new ones.</p>'],
 [4,'Give clues',()=>`<div class="say">I need it every morning.</div>${face(9,0,4)}`,'<p>The app picks who goes first. Go around the circle and say one clue about your word. Too obvious helps the imposter. Too vague makes you look guilty.</p>'],
 [0,'Vote out loud',()=>[2,6,15].map(k=>face(k,0,0)).join(''),'<p>Talk it over, then everyone points at who they think it is. This part is all you. The app stays out of it.</p>'],
 [2,'Reveal and score',()=>face(13,1,2)+tl('caught')+tl('away'),'<p>Tap Reveal the imposter, then say if they were caught.</p><p><b>Caught:</b> everyone else gets 1 point.<br><b>Got away:</b> the imposter gets 2.</p>'],
@@ -733,12 +740,12 @@ const HOW=[
 function how(){
   const d=$('#how');let at=0;
   d.innerHTML=`<div class="ht"><div class="bars" role="img" aria-label="Step 1 of ${HOW.length}">${HOW.map(()=>'<i></i>').join('')}</div><button id="hx" aria-label="Close">${ic('x',22)}</button></div><div class="hs" tabindex="0" aria-label="Steps">${HOW.map(([,t,v,b],i)=>`<section aria-label="Step ${i+1} of ${HOW.length}"><div class="hv" aria-hidden="true">${v()}</div><h2>${t}</h2>${b}</section>`).join('')}</div><div class="hf"><button class="btn two" id="hb">Back</button><button class="btn" id="hn">Next</button></div>`;
-  const s=$('#how .hs'),show=()=>{d.style.background=HEX[HOW[at][0]];document.querySelectorAll('#how .bars i').forEach((e,i)=>e.classList.toggle('on',i<=at));$('#how .bars').setAttribute('aria-label',`Step ${at+1} of ${HOW.length}`);$('#hb').hidden=!at;$('#hn').textContent=at===HOW.length-1?'Got it':'Next'};
+  const s=$('#how .hs'),show=()=>{d.dataset.c=HOW[at][0];d.style.background=HEX[HOW[at][0]];paint();document.querySelectorAll('#how .bars i').forEach((e,i)=>e.classList.toggle('on',i<=at));$('#how .bars').setAttribute('aria-label',`Step ${at+1} of ${HOW.length}`);$('#hb').hidden=!at;$('#hn').textContent=at===HOW.length-1?'Got it':'Next'};
   const to=i=>s.scrollTo({left:i*s.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
   s.onscroll=()=>{const i=Math.max(0,Math.min(HOW.length-1,Math.round(s.scrollLeft/s.clientWidth)));if(i!==at){at=i;show()}};
   $('#hx').onclick=()=>d.close();$('#hb').onclick=()=>to(at-1);$('#hn').onclick=()=>at===HOW.length-1?d.close():to(at+1);
   d.onkeydown=e=>{const m={ArrowRight:1,ArrowLeft:-1}[e.key];if(m){e.preventDefault();to(Math.max(0,Math.min(HOW.length-1,at+m)))}};
-  show();d.showModal();$('#hn').focus();
+  d.onclose=paint;d.showModal();show();$('#hn').focus();
 }
 
 // ---------- Taps ----------
@@ -800,7 +807,7 @@ reset(){ask('Reset the scores?',`This clears the points for all ${S.players.leng
 deal,
 open(v){open=v;shown=peek=false;secret()},
 show(){calm();shown=peek=true;secret();let n=8;tickT=setInterval(()=>{const e=$('#left');if(e)e.textContent=Math.max(1,--n)},1000);hideT=setTimeout(()=>{if(open&&shown)cover()},8000)},
-close(){if(peek)return A.hide();calm();open=null;$('#over').innerHTML=''},
+close(){if(peek)return A.hide();calm();open=null;$('#over').innerHTML='';paint()},
 hide(){const r=S.round;const was=r.seen.length;if(!r.seen.includes(open))r.seen.push(open);shown=false;
   go(r.seen.length>=S.players.length&&was<S.players.length?'talk':'deal');hush=Date.now()+350},
 talk(){go('talk')},again(){go('deal')},reveal(){fresh=true;go('reveal');setTimeout(()=>{if(S.view==='reveal')buzz()},1250)},
@@ -839,7 +846,7 @@ function start(){
   const u=new Set;for(const p of S.players){let k=(+p.k||0)%16;for(let i=0;u.has(k)&&i<16;i++)k=(k+1)%16;u.add(k);p.k=k}
   while(S.players.length<(o?3:6))addP();
   if(!V[S.view]&&S.view!=='home'||(['deal','talk','reveal'].includes(S.view)&&!S.round)||(S.view==='list'&&!S.draft)||(S.view==='pack'&&!getP(S.pid))||(S.view==='me'&&!byId(S.me)))S.view='home';
-  render();
+  render();paint();
 }
 
 // ---------- Installed app: Home Screen help, offline copy and updates ----------
