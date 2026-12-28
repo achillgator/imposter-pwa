@@ -2,22 +2,38 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Imposter</title>
-<meta name="claude:search" content="A pass-the-phone imposter party game, like Undercover or Spyfall. Pick the players, deal secret words from colourful name cards, then talk and vote in person. Reveals the imposter, keeps score, and has editable word packs plus custom packs typed as a list or made by Claude, player faces to pick and color, and a step-by-step how to play. Bold colour-block tiles with cartoon faces.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Inter:wght@400;600&display=swap">
+<meta name="description" content="A pass-the-phone imposter party game. Deal secret words, talk, vote in person, and find out who had the odd one.">
+<meta name="theme-color" content="#222222">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Imposter">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/barlow-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0,U+D,U+20,U+A0,U+100-113,U+116-12B,U+12D-130,U+133-137,U+139-13E,U+140-148,U+14A-14D,U+14F-151,U+154-17E,U+18F,U+192,U+1A0-1A1,U+1AF-1B0,U+1CD-1CE,U+1D4,U+1E5,U+1E7,U+1E9,U+1EF,U+1FF,U+218-21B,U+21F,U+228-229,U+237,U+259,U+292,U+2BC,U+2C7,U+2C9,U+2DD,U+300-301,U+303-304,U+308-309,U+323,U+1E80-1E85,U+1EF2-1EF9,U+2020,U+20A3,U+20BA,U+20BD,U+2113}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2");unicode-range:U+0,U+D,U+20-7E,U+A0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+300-304,U+308-309,U+323,U+1EA0-1EA1,U+1EA4-1EAD,U+1EB8-1EB9,U+1EBE-1EC7,U+1ECC-1ECD,U+1ED0-1ED9,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2032-2033,U+2039-203A,U+2044,U+20AC,U+2122,U+2212,U+2215}
+@font-face{font-family:"Inter";font-weight:400;font-display:swap;src:url(fonts/inter-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0,U+20,U+A0,U+100-130,U+132-148,U+14A-151,U+154-1C3,U+1C5-254,U+256-27B,U+27E-284,U+286-290,U+292-2A4,U+2A6-2BA,U+2BC-2C5,U+2C7-2CC,U+2CE-2D7,U+2DD-301,U+303-304,U+308-309,U+323,U+1D00,U+1D0D,U+1D1B,U+1D43,U+1D47-1D49,U+1D4D,U+1D4F-1D50,U+1D52,U+1D56-1D58,U+1D5B,U+1D62-1D65,U+1D9C,U+1DA0,U+1DBB,U+1DBF,U+1E00-1E9B,U+1E9D-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20AF,U+20B1-20B5,U+20B8-20BA,U+20BC-20BF,U+2113,U+2C7C,U+2C7F,U+A7FF}
+@font-face{font-family:"Inter";font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format("woff2");unicode-range:U+0,U+20-7E,U+A0-AC,U+AE-FF,U+131,U+152-153,U+1D5-1D8,U+1DB-1DC,U+1DE-1DF,U+1FA-1FB,U+22A-22D,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+300-304,U+308-30A,U+323,U+327,U+1E08-1E09,U+1E2E-1E2F,U+1E4C-1E4F,U+1EA0-1EA1,U+1EA4-1EAD,U+1EB8-1EB9,U+1EBE-1EC7,U+1ECC-1ECD,U+1ED0-1ED9,U+2002,U+2009,U+200B,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2032-2033,U+2039-203A,U+2044,U+20AC,U+2122,U+2191,U+2193,U+2212,U+FEFF}
+@font-face{font-family:"Inter";font-weight:600;font-display:swap;src:url(fonts/inter-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0,U+20,U+A0,U+100-130,U+132-148,U+14A-151,U+154-1C3,U+1C5-254,U+256-27B,U+27E-284,U+286-290,U+292-2A4,U+2A6-2BA,U+2BC-2C5,U+2C7-2CC,U+2CE-2D7,U+2DD-301,U+303-304,U+308-309,U+323,U+1D00,U+1D0D,U+1D1B,U+1D43,U+1D47-1D49,U+1D4D,U+1D4F-1D50,U+1D52,U+1D56-1D58,U+1D5B,U+1D62-1D65,U+1D9C,U+1DA0,U+1DBB,U+1DBF,U+1E00-1E9B,U+1E9D-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20AF,U+20B1-20B5,U+20B8-20BA,U+20BC-20BF,U+2113,U+2C7C,U+2C7F,U+A7FF}
+@font-face{font-family:"Inter";font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format("woff2");unicode-range:U+0,U+20-7E,U+A0-AC,U+AE-FF,U+131,U+152-153,U+1D5-1D8,U+1DB-1DC,U+1DE-1DF,U+1FA-1FB,U+22A-22D,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+300-304,U+308-30A,U+323,U+327,U+1E08-1E09,U+1E2E-1E2F,U+1E4C-1E4F,U+1EA0-1EA1,U+1EA4-1EAD,U+1EB8-1EB9,U+1EBE-1EC7,U+1ECC-1ECD,U+1ED0-1ED9,U+2002,U+2009,U+200B,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2032-2033,U+2039-203A,U+2044,U+20AC,U+2122,U+2191,U+2193,U+2212,U+FEFF}
 /* Colour-Block Bento tokens. Dark is the app default; light is warm paper. */
-:root{color-scheme:dark;--surface:#222;--raised:#2A2A2A;--track:#3D3D3D;--ink:#F4F1EA;--muted:#A6A6A6;--edge:transparent;--outline:#999;--flag:#ED6279;--nav:#3D3D3D;
+:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);color-scheme:dark;--surface:#222;--raised:#2A2A2A;--track:#3D3D3D;--ink:#F4F1EA;--muted:#A6A6A6;--edge:transparent;--outline:#999;--flag:#ED6279;--nav:#3D3D3D;
 --on:#1C1C1C;--fill:#F4F1EA;--pill:#fff;--t0:#EE6B55;--t1:#A9E2EC;--t2:#F3CF6B;--t3:#7C7AF0;--t4:#C9D3C7;
 --disp:"Barlow Condensed","Archivo Narrow","Arial Narrow",sans-serif;--ring:0 0 0 2px #1c1c1c,0 0 0 4px #f4f1ea}
 :root[data-theme=light]{color-scheme:light;--surface:#F4F1EA;--raised:#fff;--track:#DDD8CC;--ink:#1C1C1C;--muted:#666;--edge:#1C1C1C;--outline:#1C1C1C;--flag:#C43C58;--nav:#1C1C1C}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+html{background:var(--surface)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:var(--st);background:var(--surface);z-index:6}
 body{margin:0;background:var(--surface);color:var(--ink);font:400 16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--disp);font-weight:600;text-transform:uppercase;line-height:1;text-wrap:balance}
 h2{font-size:28px}h3{font-size:20px}h1:focus,h2:focus{outline:0}
-.wrap{max-width:640px;margin:auto;padding:16px}.soft{color:var(--muted);font-size:14px}
+.wrap{max-width:640px;margin:auto;padding:calc(16px + var(--st)) max(16px,var(--sr)) calc(16px + var(--sb)) max(16px,var(--sl))}.soft{color:var(--muted);font-size:14px}
 button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;touch-action:manipulation}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:0;box-shadow:var(--ring)}
 button:disabled{opacity:.45;cursor:not-allowed}
@@ -35,7 +51,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <style>
 .hero{background:var(--t0);color:var(--on);border-radius:22px;padding:20px 20px 0;overflow:hidden;position:relative}
 .hero h1{font-size:52px}.hero p{max-width:26ch;margin-top:6px}
-.hero claude-share{position:absolute;top:14px;right:12px;--claude-color:#1c1c1c;--claude-background:transparent}
 .crowd{display:flex;margin:14px -6px -14px}.crowd svg{flex:1;margin:0 -3px}.crowd svg:nth-child(even){transform:translateY(-9px)}
 section{margin-top:32px}.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 .step{display:flex;align-items:center;gap:4px}.step button{width:44px;height:44px;border-radius:50%;background:var(--pill);color:var(--on);box-shadow:0 0 0 1.5px var(--edge);font-size:24px;line-height:1}
@@ -46,10 +61,13 @@ section{margin-top:32px}.head{display:flex;align-items:center;justify-content:sp
 .pl .dx{position:absolute;top:4px;right:4px;width:44px;height:44px;border-radius:50%}.pl .fb{display:block;position:relative;border-radius:18px;padding:0;margin-bottom:8px}.pl .fb svg{margin:0}.fb i{position:absolute;right:-8px;bottom:-4px;width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid #1c1c1c;display:grid;place-items:center}.pl .fb i svg{width:13px}
 .warn{background:#F3CF6B;color:#1C1C1C;border-radius:18px;padding:12px 16px;margin-top:12px;font-size:15px;font-weight:600}
 .howb{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;margin-top:12px;border-radius:99px;background:#1C1C1C;color:#F4F1EA;font-weight:600;font-size:15px}
+.upd{display:flex;align-items:center;gap:12px;background:#F3CF6B;color:#1C1C1C;border-radius:18px;padding:10px 10px 10px 16px;margin-bottom:12px;font-size:15px}.upd span{flex:1}.upd b{display:block;font-weight:600}.upd button{min-height:44px;padding:0 18px;border-radius:99px;background:#1C1C1C;color:#F4F1EA;font-weight:600}
+.steps{margin:0 0 16px;padding:0;list-style:none;display:grid;gap:8px;counter-reset:s}.steps li{counter-increment:s;display:flex;gap:12px;align-items:center;background:var(--surface);border-radius:14px;padding:12px 14px;font-size:16px}.steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--surface);display:grid;place-items:center;font-weight:600;font-size:15px}.steps b{font-weight:600}.steps .ic{margin:0 2px}
 @media(min-width:560px){#players{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
+<div class="upd" id="upd" role="status" hidden><span><b>Update ready</b>Your players, scores and packs stay.</span><button data-a="update">Update</button></div>
 <div id="t-play">
-<header class="hero"><h1>Imposter</h1><p>Everyone gets a word. The imposter's is a little off.</p><button class="howb" data-a="how" data-ic="quiet" data-s="18">How to play</button><claude-share></claude-share><div class="crowd" id="crowd" aria-hidden="true"></div></header>
+<header class="hero"><h1>Imposter</h1><p>Everyone gets a word. The imposter's is a little off.</p><button class="howb" data-a="how" data-ic="quiet" data-s="18">How to play</button> <button class="howb" data-a="install" data-ic="phone" data-s="18" id="inst" hidden>Add to iPhone</button><div class="crowd" id="crowd" aria-hidden="true"></div></header>
 
 <section aria-labelledby="h-pl"><div class="head"><h2 id="h-pl">Players</h2><div class="step"><button data-a="less" id="less" aria-label="Remove a player">−</button><output id="num"></output><button data-a="more" id="more" aria-label="Add a player">+</button></div></div>
 <div id="players"></div><p class="warn dup" role="status" hidden></p><p class="soft" style="margin-top:10px">Tap a face to change it.</p></section>
@@ -72,11 +90,11 @@ section{margin-top:32px}.head{display:flex;align-items:center;justify-content:sp
 .row .ed{min-height:44px;padding:0 12px;text-decoration:underline;text-underline-offset:4px;font-size:15px}
 .tog{width:56px;height:44px;border-radius:99px;display:grid;place-items:center}.tog i{width:48px;height:28px;border-radius:99px;box-shadow:inset 0 0 0 2px var(--outline);position:relative;display:block}
 .tog i::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:var(--outline);top:6px;left:6px;transition:left .2s cubic-bezier(.34,1.56,.64,1)}.tog[aria-checked=true] i{background:var(--ink)}.tog[aria-checked=true] i::after{left:26px;background:var(--surface)}
-.new{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}.new button{border-radius:18px;padding:16px;text-align:left;color:var(--on);display:grid;gap:6px;align-content:start}.new span{font-size:14px;line-height:1.35}
+.new{display:grid;margin-top:12px}.new button{border-radius:18px;padding:16px;text-align:left;color:var(--on);display:grid;gap:6px;align-content:start}.new span{font-size:14px;line-height:1.35}
 .score{display:grid;gap:4px;list-style:none;margin:0;padding:0}.score li{display:flex;align-items:center;gap:12px;padding:6px 16px 6px 8px;border-radius:14px}.score li:nth-child(odd){background:var(--raised)}.score svg{width:36px;flex:none}.score span{flex:1;overflow-wrap:anywhere;font-weight:600}.score em{font-style:normal;font-size:14px;color:var(--muted)}.score b{font-weight:600;font-size:22px;font-variant-numeric:tabular-nums}
 .link{color:var(--muted);font-size:14px;min-height:44px;text-decoration:underline;text-underline-offset:4px}
 #home{min-height:100dvh;display:flex;flex-direction:column;padding-bottom:0}#home>div>section:first-of-type{margin-top:8px}#home>#t-play>section:first-of-type{margin-top:28px}
-.dock{position:sticky;bottom:0;margin-top:auto;padding:12px 0;background:var(--surface);z-index:10;display:grid;gap:12px}
+.dock{position:sticky;bottom:0;margin-top:auto;padding:12px 0 max(12px,var(--sb));background:var(--surface);z-index:10;display:grid;gap:12px}
 .sum{display:block;width:100%;min-height:40px;font-size:14px;color:var(--muted);margin-bottom:4px}.sum u{color:var(--ink);text-underline-offset:3px;margin-left:4px}
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:99px;background:var(--nav);color:#F4F1EA}.tabs button{min-height:48px;border-radius:99px;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .15s}
 .tabs [aria-current]{background:var(--pill);color:var(--on)}
@@ -85,7 +103,7 @@ section{margin-top:32px}.head{display:flex;align-items:center;justify-content:sp
 <section aria-labelledby="h-w"><div class="head"><h2 id="h-w">Word packs</h2><button class="link" id="allbtn" data-a="all"></button></div>
 <p class="soft" style="margin:-6px 0 12px">Open a pack to see and change its words.</p><div id="packs"></div>
 <div id="mine"></div>
-<div class="new"><button data-a="ai" style="background:var(--t3)"><h3>Ask Claude</h3><span>Name any topic and Claude makes the pack.</span></button><button data-a="list" style="background:var(--t2)"><h3>Type a list</h3><span>Add words. The game draws any two.</span></button></div></section>
+<div class="new"><button data-a="list" style="background:var(--t2)"><h3>Type a list</h3><span>Add words. The game draws any two.</span></button></div></section>
 </div>
 
 <div id="t-set" hidden>
@@ -115,7 +133,7 @@ section{margin-top:32px}.head{display:flex;align-items:center;justify-content:sp
 .enter>*{animation:up .36s backwards}.enter>:nth-child(2){animation-delay:.05s}.enter>:nth-child(3){animation-delay:.1s}.enter>:nth-child(n+4){animation-delay:.15s}
 dialog{border:0;padding:24px;background:var(--raised);color:var(--ink);width:min(480px,100%);max-width:none;border-radius:22px}dialog::backdrop{background:#1c1c1c99}
 dialog[open]{animation:sheet .4s cubic-bezier(.34,1.3,.64,1) backwards}dialog p{margin:8px 0 20px}dialog .sq{width:48px;height:48px;border-radius:12px;background:#ED6279;color:#1C1C1C;display:grid;place-items:center;margin-bottom:14px}
-.btn.bad{background:#ED6279;color:#1C1C1C}@media(max-width:600px){dialog{margin:auto 0 0;border-radius:22px 22px 0 0;padding-bottom:28px}}
+.btn.bad{background:#ED6279;color:#1C1C1C}@media(max-width:600px){dialog{margin:auto 0 0;border-radius:22px 22px 0 0;padding-bottom:max(28px,calc(12px + var(--sb)))}}
 @keyframes sheet{from{transform:translateY(60px);opacity:0}}
 #toast{position:fixed;left:16px;right:16px;bottom:16px;margin:auto;max-width:480px;z-index:60;display:flex;align-items:center;gap:4px;background:var(--ink);color:var(--surface);border-radius:18px;padding:6px 6px 6px 18px;font-size:15px;animation:up .24s}
 #toast span{flex:1;overflow-wrap:anywhere}#toast button{min-height:44px;min-width:44px;padding:0 10px;font-weight:600}#toast [data-a=undo]{text-decoration:underline;text-underline-offset:4px}
@@ -133,7 +151,7 @@ transition:transform .15s}.card:active{transform:scale(.96)}
 .card.seen{background:var(--raised)!important;color:var(--muted)}.card.seen svg{opacity:.35}.card small{font-size:14px}
 @keyframes up{from{opacity:0;transform:translateY(8px)}}
 .secret{position:fixed;inset:0;z-index:9;color:var(--on);overflow:auto;display:grid}
-.secret>div{width:100%;max-width:520px;margin:auto;padding:24px;min-height:100%;display:grid;grid-template-rows:1fr auto;gap:24px;text-align:center}
+.secret>div{width:100%;max-width:520px;margin:auto;padding:calc(24px + var(--st)) 24px max(24px,calc(8px + var(--sb)));min-height:100%;display:grid;grid-template-rows:1fr auto;gap:24px;text-align:center}
 .mid{align-self:center;display:grid;justify-items:center;gap:14px}.mid svg{width:min(190px,48vw)}.mid h2{font-size:48px;overflow-wrap:anywhere}.mid p{font-size:17px;max-width:30ch}
 .secret .btn.two{background:none;color:var(--on);box-shadow:inset 0 0 0 2px var(--on)}
 .hb{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.hb [data-hold]{touch-action:none;cursor:pointer}
@@ -152,16 +170,16 @@ transition:transform .15s}.card:active{transform:scale(.96)}
 .row .pko{flex:1;display:flex;align-items:center;gap:14px;text-align:left;min-height:48px;border-radius:12px}.pko>span{flex:1;overflow-wrap:anywhere}.pko .ic:last-child{color:var(--muted)}#packs{display:grid;gap:8px}
 .wg{background:var(--raised);border-radius:18px;padding:10px 14px 14px;margin-top:12px}.wg header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.wg header button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;margin-right:-8px}
 .ws{display:flex;flex-wrap:wrap;gap:8px}.tw{display:inline-flex;flex-wrap:wrap;background:var(--surface);border-radius:22px;max-width:100%}.tw button{min-height:44px;padding:0 14px;border-radius:99px;font-size:15px;font-weight:600;overflow-wrap:anywhere}.tw button+button{padding-left:4px}.tw button+button::before{content:"/";color:var(--muted);margin-right:9px;font-weight:400}.add{min-height:44px;padding:0 16px;border-radius:99px;box-shadow:inset 0 0 0 2px var(--outline);font-weight:600;font-size:15px}.add:focus-visible{box-shadow:var(--ring)}
-.me{position:sticky;top:8px;z-index:5;display:flex;align-items:center;gap:16px;border-radius:22px;padding:16px;color:#1C1C1C;margin-top:16px;transition:background .2s}.me>svg{width:96px;flex:none}.me input{flex:1;width:100%;min-height:52px;border:0;border-radius:99px;background:#fff;color:#1c1c1c;padding:0 18px;font-weight:600;font-size:17px}
+.me{position:sticky;top:calc(8px + var(--st));z-index:5;display:flex;align-items:center;gap:16px;border-radius:22px;padding:16px;color:#1C1C1C;margin-top:16px;transition:background .2s}.me>svg{width:96px;flex:none}.me input{flex:1;width:100%;min-height:52px;border:0;border-radius:99px;background:#fff;color:#1c1c1c;padding:0 18px;font-weight:600;font-size:17px}
 .faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}.faces button{border-radius:18px;padding:8px;background:var(--raised)}.faces svg{display:block;width:100%}.faces [aria-checked=true]{background:var(--ink)}
 .sw{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.sw button{height:48px;border-radius:14px;display:grid;place-items:center;color:#1C1C1C;box-shadow:0 0 0 1.5px var(--edge)}.sw button:focus-visible{box-shadow:var(--ring)}.sw [aria-checked=true]{box-shadow:0 0 0 3px var(--surface),0 0 0 6px var(--ink)}
 .chance{border-radius:18px;background:#F3CF6B;color:#1C1C1C;padding:18px;margin:4px 0 16px;display:grid;gap:12px}.chance .btn{background:#1C1C1C;color:#F4F1EA}
 #how{position:fixed;inset:0;width:100%;height:100%;max-height:none;margin:0;padding:0;border-radius:0;color:#1C1C1C;transition:background .35s;animation:none;overflow:hidden}#how[open]{display:flex;flex-direction:column}
-.ht{display:flex;align-items:center;gap:12px;padding:16px;width:100%;max-width:640px;margin:auto}.bars{flex:1;display:flex;gap:5px}.bars i{flex:1;height:6px;border-radius:99px;background:#1c1c1c2e}.bars .on{background:#1C1C1C}.ht button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+.ht{display:flex;align-items:center;gap:12px;padding:calc(16px + var(--st)) 16px 16px;width:100%;max-width:640px;margin:auto}.bars{flex:1;display:flex;gap:5px}.bars i{flex:1;height:6px;border-radius:99px;background:#1c1c1c2e}.bars .on{background:#1C1C1C}.ht button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
 .hs{flex:1;display:flex;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;outline:0}.hs::-webkit-scrollbar{display:none}.hs>section{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;margin:0;padding:8px 24px;overflow:hidden auto;display:grid;align-content:center;justify-items:center;text-align:center;gap:16px}.hs h2{font-size:44px}.hs p{margin:0;font-size:18px;line-height:1.5;max-width:34ch}
 .hs ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;text-align:left;max-width:420px}.hs li{background:#ffffff8c;border-radius:14px;padding:12px 16px;font-size:16px}.hs li b{font-weight:600;display:block}
 .hv{display:flex;justify-content:center;align-items:flex-end;gap:12px;flex-wrap:wrap;max-width:420px}.hv svg{width:84px}.hv .mc{background:#fff;border-radius:18px;padding:14px 10px;width:104px;display:grid;justify-items:center;gap:8px;font:600 22px/1 var(--disp);text-transform:uppercase}.hv .mc svg{width:60px}.hv .mc.odd{background:#1C1C1C;color:#F4F1EA;transform:translateY(-10px) rotate(4deg)}.hv .tl{width:72px;height:72px;border-radius:18px;background:#fff;display:grid;place-items:center}.hv .tl svg{width:36px}.hv .say{background:#fff;border-radius:18px;padding:12px 16px;font-weight:600;align-self:center;max-width:230px;text-align:left}
-.hf{display:flex;gap:12px;padding:12px 16px 20px;width:100%;max-width:640px;margin:auto}.hf .btn{background:#1C1C1C;color:#F4F1EA}.hf .btn.two{background:none;color:#1C1C1C;box-shadow:inset 0 0 0 2px #1C1C1C}
+.hf{display:flex;gap:12px;padding:12px 16px max(20px,calc(8px + var(--sb)));width:100%;max-width:640px;margin:auto}.hf .btn{background:#1C1C1C;color:#F4F1EA}.hf .btn.two{background:none;color:#1C1C1C;box-shadow:inset 0 0 0 2px #1C1C1C}
 .vote{display:grid;gap:8px;margin:8px 0 12px}
 .imps{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}.imps svg{width:min(130px,34vw)}
 label{font-weight:600;font-size:15px;display:block;margin-bottom:6px}.f input,.f textarea,.f select{font:inherit;width:100%;border:0;background:var(--pill);color:#1c1c1c;box-shadow:0 0 0 1.5px var(--edge);padding:12px 18px;border-radius:26px;min-height:52px}.f textarea{border-radius:14px;min-height:240px;resize:vertical;line-height:1.6}
@@ -391,6 +409,8 @@ deal:'<rect x="9.5" y="3.5" width="10" height="14" rx="2" transform="rotate(9 14
 hold:'<path d="M9.5 21.5V19l-3.2-3.4a1.5 1.5 0 0 1 2.2-2l1.5 1.4V8.5a1.5 1.5 0 0 1 3 0V13l3.6.8a2 2 0 0 1 1.5 2.3l-.9 5.4M7 10.5a5 5 0 1 1 9 0"/>',
 pass:'<rect x="7.5" y="3" width="9" height="18" rx="2"/><path d="M11 17.5h2M4.5 9 2 12l2.5 3M19.5 9l2.5 3-2.5 3"/>',
 caught:'<circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16l5 5M7.5 10.8l2.2 2.2 4-4.5"/>',
+phone:'<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.500v6.500M9 11.300l3 3 3-3M10.500 18h3"/>',
+share:'<path d="M12 14.500V3M8 6.500 12 2.700l4 3.800M8.500 10H7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1.500"/>',
 play:'<path d="M5.500 4.800v14.400a1 1 0 0 0 1.500.900l12-7.200a1 1 0 0 0 0-1.800l-12-7.200a1 1 0 0 0-1.500.900z"/>',
 packs:'<path d="M12 3l9 4.800-9 4.800-9-4.800zM3.500 12.200 12 16.700l8.500-4.500M3.500 16.500 12 21l8.500-4.500"/>',
 set:'<path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/>',
@@ -408,10 +428,10 @@ document.querySelectorAll('[data-ic]').forEach(e=>e.insertAdjacentHTML('afterbeg
 // ---------- State ----------
 const KEY='imposter-v1',$=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n},uid=()=>Date.now().toString(36)+rnd(46656).toString(36);
-let S={players:[],next:0,mode:'quiet',count:1,off:[],packs:[],gone:[],used:[],recent:[],scores:{},played:0,tab:'play',diff:'medium',goal:0,last:false,past:false,size:40,tilt:'B',hands:{},round:null,view:'home',draft:null};
+let S={players:[],next:0,mode:'quiet',count:1,off:[],packs:[],used:[],recent:[],scores:{},played:0,tab:'play',diff:'medium',goal:0,last:false,past:false,size:40,tilt:'B',hands:{},round:null,view:'home',draft:null};
 let entered=false,fresh=false,undo=null,tt=0;
 let hideT=0,tickT=0,peek=false;
-let open=null,shown=false,hush=0,sample,col=null,dbase='',ctl=null,busy=false,note='',saveOK=true;
+let open=null,shown=false,hush=0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const addP=()=>{const u=new Set(S.players.map(p=>p.k%16));let k=0;while(u.has(k)&&k<15)k++;S.players.push({id:'p'+uid(),name:'',k})};
 const nm=p=>p.name.trim()||'Player '+(S.players.indexOf(p)+1),byId=id=>S.players.find(p=>p.id===id);
@@ -512,7 +532,7 @@ function drawPacks(){
   const A0=every(),mine=A0.filter(p=>p.mine);
   $('#packs').innerHTML=A0.filter(p=>!p.mine).map(row).join('');
   $('#allbtn').textContent=A0.every(p=>on(p.id))?'Turn all off':'Turn all on';
-  $('#mine').innerHTML=mine.length?`<p class="sub">Your packs</p><div class="mine">${mine.map(row).join('')}</div>${saveOK?'':'<p class="soft" style="margin-top:8px">Saved on this device only for now.</p>'}`:'';
+  $('#mine').innerHTML=mine.length?`<p class="sub">Your packs</p><div class="mine">${mine.map(row).join('')}</div>`:'';
   const ok=live().length>0;$('#deal').disabled=!ok;drawSum();
 }
 const imps=()=>S.round.imp.map(byId).filter(Boolean),nabbed=()=>imps().filter(p=>S.round.res[p.id]==='caught');
@@ -606,7 +626,7 @@ reveal(){const r=S.round,im=imps(),names=im.map(p=>esc(nm(p))),join=a=>a.length<
   ${done?`<button class="btn" data-a="next">${won()?ic('crown')+'See who won':ic('deal')+'Next round'}</button><ol class="score" style="margin:20px 0">${table()}</ol>${won()?'':'<button class="btn two" data-a="setup">Change setup</button>'}`:''}</section>
   <p style="text-align:center;margin-top:12px"><button class="link" data-a="skip">Something went wrong? Skip this round</button></p>`},
 win(){const top=Math.max(...S.players.map(p=>S.scores[p.id]||0)),w=S.players.filter(p=>(S.scores[p.id]||0)===top),n=w.map(p=>esc(nm(p)));
-  return `${head('Game over','more','Back to setup')}
+  return `${head('Game over','endgame','Back to setup')}
   <div class="stage ${fresh?'fresh now':''}"><div class="big" style="background:${bg(w[0])};width:100%">${ic('crown',64)}<div class="imps">${w.map(p=>pf(p)).join('')}</div><h2>${n.length<3?n.join(' and '):n.slice(0,-1).join(', ')+' and '+n.at(-1)}</h2><p>${w.length>1?'tie for the win':'wins the game'} with ${top} points</p></div>${fresh?burst():''}</div>
   <ol class="score" style="margin:8px 0 20px">${table()}</ol>
   <div class="stack"><button class="btn" data-a="newgame">${ic('deal')}New game</button><button class="btn two" data-a="keepon">Keep playing with these scores</button></div>`},
@@ -626,12 +646,7 @@ pack(){const p=getP(S.pid);
 list(){const d=S.draft;
   return `${head(d.id?'Edit pack':'Type a list','back','Back to packs')}<div class="stack f" style="gap:16px;margin-top:20px"><div><label for="d-name">Pack name</label><input id="d-name" maxlength="40" value="${esc(d.name)}" placeholder="Our friend group" autocomplete="off"></div>
   <div><label for="d-text">Words</label><textarea id="d-text" placeholder="Maya&#10;Jordan&#10;Coach Dan&#10;Mr. Lee" autocapitalize="words">${esc(d.text)}</textarea><p class="soft" id="d-count"></p><p class="soft">One per line or split by commas. To keep similar words together, start a line with a hint, like <b>Dessert: Brownie, Donut, Cookie</b>.</p><p class="soft">For Hard, join near-twins with a slash, like <b>Latte / Espresso</b>.</p></div>
-  <p class="err" id="d-err" role="alert"></p><button class="btn" data-a="savelist">Save pack</button>${d.id?'<button class="btn bare" data-a="del">Delete pack</button>':''}</div>`},
-ai(){const d=S.draft,p=d.made&&S.packs.find(x=>x.id===d.made);
-  if(p){const g=parse(p.text,p.name);return `${head(esc(p.name)+' is ready','back','Back to packs')}<p style="margin:10px 0 24px">${nWords(g)} words in ${g.length} groups, saved and switched on. They're hidden here so you can still play.</p><div class="stack"><button class="btn" data-a="back">Done</button><button class="btn two" data-a="ai">Make another</button><button class="btn bare" data-a="look" data-v="${p.id}">Show me the words</button></div>`}
-  return `${head('Ask Claude','back','Back to packs')}<div class="stack f" style="gap:16px;margin-top:20px"><div><label for="d-topic">What should the words be about?</label><input id="d-topic" maxlength="200" value="${esc(d.topic||'')}" placeholder="Marvel characters, things in a gym" autocomplete="off" ${busy?'disabled':''}></div>
-  <p class="${note?'err':'soft'}" role="status">${esc(note||(busy?'Claude is picking words. This can take a little while.':sample===undefined?'Connecting to Claude…':sample?'':'Claude isn\'t available here. Open this page in the Claude app while signed in, or type a list instead.'))}</p>
-  <button class="btn" data-a="make" ${busy||!sample?'disabled':''}>${busy?'Making the pack…':'Make the pack'}</button>${busy?'<button class="btn two" data-a="back">Stop</button>':''}</div>`}
+  <p class="err" id="d-err" role="alert"></p><button class="btn" data-a="savelist">Save pack</button>${d.id?'<button class="btn bare" data-a="del">Delete pack</button>':''}</div>`}
 };
 // Before something is lost for good: say what goes. For anything reversible: a toast with Undo.
 function ask(title,body,ok,fn,icon='bin'){
@@ -647,7 +662,7 @@ function form(title,inner,ok,fn,extra='',fx){
 const tidy=s=>s.replace(/[,\n]+/g,' ').replace(/\s+\/\s+/g,'/').replace(/\s+/g,' ').trim().slice(0,40);
 const inPack=(g,w)=>g.some(x=>x.c.flat().some(y=>y.toLowerCase()===w.toLowerCase()));
 const redraw=()=>{const y=scrollY;render();scrollTo(0,y)};
-function unedit(id){S.packs=S.packs.filter(p=>p.id!==id);S.gone.push(id);delete S.hands[id];save();push()}
+function unedit(id){S.packs=S.packs.filter(p=>p.id!==id);delete S.hands[id];save()}
 function change(fn,msg){
   const p=getP(S.pid),id=p.id,g=structuredClone(p.g),o=S.packs.find(x=>x.id===id),was=o&&{name:o.name,text:o.text};fn(g);
   put(p.name,ser(g),id);redraw();
@@ -655,7 +670,7 @@ function change(fn,msg){
 }
 function toast(text,back){
   clearTimeout(tt);undo=back;const t=$('#toast');t.innerHTML=`<span>${esc(text)}</span>${back?'<button data-a="undo">Undo</button>':''}<button data-a="hidetoast" aria-label="Close">${ic('x',18)}</button>`;
-  t.hidden=false;t.style.bottom=(S.view==='home'?$('.dock').offsetHeight+4:16)+'px';tt=setTimeout(A.hidetoast,8000);
+  t.hidden=false;t.style.bottom=S.view==='home'?$('.dock').offsetHeight+4+'px':'calc(16px + var(--sb))';tt=setTimeout(A.hidetoast,8000);
 }
 function render(){
   const h=S.view==='home';$('#home').hidden=!h;$('#stage').hidden=h;
@@ -680,61 +695,11 @@ function secret(){
 function cover(){calm();shown=false;secret()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&open&&shown)cover()});
 
-// ---------- Your packs: kept in your account, mirrored on this device ----------
-async function push(){
-  if(!col)return;
-  try{
-    for(const id of [...S.gone]){await dbase.doc(col+'/'+id).delete();S.gone=S.gone.filter(x=>x!==id)}
-    for(const p of S.packs.filter(p=>p.dirty)){const t=p.text,n=p.name;await dbase.doc(col+'/'+p.id).set({name:n,text:t,at:p.at||0});if(p.text===t&&p.name===n)delete p.dirty}
-    saveOK=true;
-  }catch{saveOK=false}
-  save();if(S.view==='home')drawPacks();
-}
+// ---------- Your packs: kept on this device ----------
 function put(name,text,id){
   let p=S.packs.find(x=>x.id===id);
-  if(!p){p={id:id||'pk'+uid(),at:Date.now()};S.packs.push(p);S.gone=S.gone.filter(x=>x!==id)}
-  Object.assign(p,{name,text,dirty:1});delete S.hands[p.id];save();push();return p;
-}
-async function connect(){
-  const C=window.claude;if(!C?.use){sample=null;return}
-  C.use('sample').then(s=>{sample=s||null}).catch(()=>{sample=null}).then(()=>{if(S.view==='ai'&&!S.draft?.made&&!busy){const b=$('[data-a=make]'),n=$('#stage [role=status]');if(b)b.disabled=!sample;if(n&&!note)n.textContent=sample?'':'Claude isn\'t available here. Open this page in the Claude app while signed in, or type a list instead.'}});
-  try{
-    const [d,u]=await Promise.all([C.use('db'),C.use('user')]);const id=d&&u&&await u.id();if(!id){saveOK=false;return}
-    dbase=d;const path='data/users/'+id;
-    d.collection(path).onSnapshot(s=>{
-      if(s.metadata?.fromCache)return;
-      const on=new Map(s.docs.filter(x=>!S.gone.includes(x.id)).map(x=>[x.id,x.data()]).filter(([,v])=>v&&typeof v.text==='string'));
-      const keep=S.packs.filter(p=>p.dirty||on.has(p.id)).map(p=>{const v=on.get(p.id);return p.dirty||!v?p:{id:p.id,name:String(v.name),text:v.text,at:+v.at||0}});
-      for(const [i,v] of on)if(!keep.some(p=>p.id===i))keep.push({id:i,name:String(v.name),text:v.text,at:+v.at||0});
-      S.packs=keep.sort((a,b)=>(a.at||0)-(b.at||0));save();
-      if(!col){col=path;push()}
-      if(S.view==='home')drawPacks();
-    },()=>{saveOK=false;if(S.view==='home')drawPacks()});
-  }catch{saveOK=false}
-}
-async function make(){
-  const topic=(S.draft.topic||'').trim();if(!topic){note='Type a topic first.';return render()}
-  busy=true;note='';render();ctl=new AbortController;const mine=ctl;
-  try{
-    const r=await sample.json(`Make a word pack for the party game "Imposter" (also called Undercover). Most players secretly get one word and the imposter gets a different word from the same group. Everyone gives a one-line clue, then votes.
-
-Topic, typed by the player: ${JSON.stringify(topic)}
-
-Return only JSON: {"name": string, "groups": [{"hint": string, "pairs": [[string, string]]}]}
-- name: 1 to 3 words for the pack.
-- 12 groups of 4 pairs each. If the topic is too narrow for that, make fewer groups, but at least 4.
-- The two words inside a pair are near-twins, very hard to tell apart from clues: like Coffee and Latte.
-- Different pairs in the same group are only similar at a MEDIUM level: like Coffee and Tea, or Coffee and Hot chocolate.
-- Use words most people who know the topic would recognise and could give clues about. Each word is 1 to 3 words long.
-- hint: the group's category in 1 to 4 words. It must not contain any of the words.
-- No word appears twice. No commas or colons in any string. Real, accurate names only. Suitable for teenagers.`,{modelTier:'default',cache:false,signal:mine.signal});
-    if(mine!==ctl)return;
-    const cl=s=>String(s??'').replace(/[,:\n]+/g,' ').replace(/\s+/g,' ').trim().slice(0,40),seen=new Set;
-    const arr=a=>Array.isArray(a)?a:[],lines=arr(r?.groups).map(g=>{const c=arr(g?.pairs).map(p=>arr(p).map(cl).filter(x=>x&&!seen.has(x.toLowerCase())&&seen.add(x.toLowerCase()))).filter(p=>p.length);return c.length>1?(cl(g.hint)||'Hint')+': '+c.map(p=>p.join(' / ')).join(', '):''}).filter(Boolean);
-    if(!lines.length)throw{code:'empty'};
-    S.draft={made:put(cl(r.name)||topic.slice(0,40),lines.join('\n')).id};
-  }catch(e){if(mine!==ctl)return;note=e?.code==='rate_limited'?'You\'ve hit your Claude limit for now. Try again later, or type a list.':e?.code==='not_granted'?'Claude needs your permission to make packs. Tap Make the pack and allow it.':'Claude couldn\'t make that pack. Try again, or word the topic differently.'}
-  busy=false;ctl=null;save();if(S.view==='ai')go('ai');
+  if(!p){p={id:id||'pk'+uid()};S.packs.push(p)}
+  Object.assign(p,{name,text});delete S.hands[p.id];save();return p;
 }
 
 // ---------- Hold to see your word ----------
@@ -759,7 +724,7 @@ const mc=(k,t,w,odd)=>`<div class="mc ${odd?'odd':''}">${face(k,odd,t)}${w}</div
 const HOW=[
 [0,'Find the imposter',()=>mc(0,5,'Coffee')+mc(5,5,'Tea',1)+mc(11,0,'Coffee'),'<p>Everyone gets the same secret word except the imposter. Theirs is close, but not the same. Listen to the clues and work out who it is.</p>'],
 [1,'Add your players',()=>[0,3,8,12].map(k=>face(k,0,1)).join(''),'<p>Set how many are playing, from 3 to 16, and type their names. Tap a face to pick a different one and change its colors.</p>'],
-[2,'Pick your packs',()=>['food','games','movies','sports','marvel'].map(tl).join(''),'<p>Turn packs on or off in the Packs tab. Open one to see, change or add words. You can also type your own list, or give Claude a topic.</p>'],
+[2,'Pick your packs',()=>['food','games','movies','sports','marvel'].map(tl).join(''),'<p>Turn packs on or off in the Packs tab. Open one to see, change or add words. You can also type your own list.</p>'],
 [3,'Look in secret',()=>`<div class="orb" style="width:180px">${face(1,0,3).replace('<svg','<svg style="width:70%"')}<svg class="ring" viewBox="0 0 100 100" style="position:absolute;inset:0;width:100%;transform:rotate(-90deg)"><circle class="tr" cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="46" pathLength="1" stroke-dasharray=".7 1"/></svg></div>`,'<p>Tap Deal the words and pass the phone. Tap your name, then hold to see your word. It hides after 8 seconds.</p><p>If you don\'t know the word, tap "I don\'t know this word" and everyone gets new ones.</p>'],
 [4,'Give clues',()=>`<div class="say">I need it every morning.</div>${face(9,0,4)}`,'<p>The app picks who goes first. Go around the circle and say one clue about your word. Too obvious helps the imposter. Too vague makes you look guilty.</p>'],
 [0,'Vote out loud',()=>[2,6,15].map(k=>face(k,0,0)).join(''),'<p>Talk it over, then everyone points at who they think it is. This part is all you. The app stays out of it.</p>'],
@@ -786,14 +751,14 @@ drop(id){const i=S.players.findIndex(p=>p.id===id),p=S.players[i],pts=S.scores[i
   S.players.splice(i,1);delete S.scores[id];show();
   if(p.name.trim()||pts)toast(`${name} removed${pts?` with ${pts} point${pts>1?'s':''}`:''}`,()=>{if(S.players.length<16){S.players.splice(Math.min(i,S.players.length),0,p);if(pts)S.scores[id]=pts;show()}});else A.hidetoast()},
 mode(v){S.mode=v;save();drawGame();$(`[data-a=mode][data-v=${v}]`).focus({preventScroll:true})},
-how(){how()},home(){go('home')},
+how(){how()},install(){install()},update(){update()},home(){go('home')},
 redeal(){ask('Get new words?','Everyone gets a new word and a new imposter gets picked. Pass the phone around again.','Get new words',()=>{S.round=null;if(!live().length)return go('home');deal();toast('New words are ready. Everyone, look again.')},'deal')},
 goal(v){S.goal=+v;S.past=false;save();drawExtras();drawScores();$(`[data-a=goal][data-v="${v}"]`).focus({preventScroll:true})},
 last(){S.last=!S.last;save();drawExtras()},
 openw(){S.round.open=true;save();redraw()},
 guess(v,b){const r=S.round,p=b.dataset.p;(r.guess??={})[p]=v;save();redraw();if(settled())countUp();$(`[data-a=guess][data-v=${v}][data-p="${p}"]`)?.focus({preventScroll:true})},
 newgame(){S.scores={};S.played=0;S.past=false;if(live().length)deal();else go('home')},
-keepon(){S.past=true;if(live().length)deal();else go('home')},more(){S.past=true;S.tab='play';go('home')},
+keepon(){S.past=true;if(live().length)deal();else go('home')},endgame(){S.past=true;S.tab='play';go('home')},
 me(v){S.me=v;go('me')},
 face(v){byId(S.me).k=+v;save();redraw();$(`[data-a=face][data-v="${v}"]`).focus({preventScroll:true})},
 fcol(v){byId(S.me).c=+v;save();redraw();$(`[data-a=fcol][data-v="${v}"]`).focus({preventScroll:true})},
@@ -845,12 +810,10 @@ skip(){const was=JSON.stringify([S.round,S.used,S.recent,S.hands]);S.round=null;
 res(v,b){const r=S.round,p=b.dataset.p;r.res[p]=v;save();const y=scrollY;render();scrollTo(0,y);if(settled())countUp();$(`[data-a=res][data-v=${v}][data-p="${p}"]`).focus({preventScroll:true})},
 next(){const w=won();commit();if(w){fresh=true;return go('win')}if(live().length)deal();else go('home')},setup(){const w=won();commit();if(w){fresh=true;return go('win')}S.tab='play';go('home')},
 list(){S.draft={name:'',text:'',was:''};go('list')},
-ai(){S.draft={topic:''};note='';go('ai')},
 edit(v){const p=S.packs.find(x=>x.id===v);if(p){S.draft={id:p.id,name:p.name,text:p.text,was:p.name+p.text};go('list')}},
-back(){const d=S.draft;if(S.view==='list'&&d&&d.name+d.text!==d.was)return ask('Leave without saving?','The changes to this pack will be lost.','Leave',()=>{S.draft=null;go('home')},'x');if(ctl){const c=ctl;ctl=null;busy=false;c.abort()}S.draft=null;note='';go('home')},
+back(){const d=S.draft;if(S.view==='list'&&d&&d.name+d.text!==d.was)return ask('Leave without saving?','The changes to this pack will be lost.','Leave',()=>{S.draft=null;go('home')},'x');S.draft=null;go('home')},
 savelist(){const d=S.draft,n=d.name.trim();const bad=!n?'Give the pack a name.':!parse(d.text,n).length?'Add at least two different words.':'';if(bad){$('#d-err').textContent=bad;$(n?'#d-text':'#d-name').focus();return}put(n,d.text,d.id);S.draft=null;go('home')},
-del(){const id=S.draft.id,p=S.packs.find(p=>p.id===id);ask(`Delete ${esc(p.name)}?`,`This removes the pack and its ${nWords(parse(p.text,p.name))} words. You can't undo this.`,'Delete pack',()=>{S.packs=S.packs.filter(p=>p.id!==id);S.off=S.off.filter(x=>x!==id);S.gone.push(id);S.draft=null;go('home');push()})},
-make
+del(){const id=S.draft.id,p=S.packs.find(p=>p.id===id);ask(`Delete ${esc(p.name)}?`,`This removes the pack and its ${nWords(parse(p.text,p.name))} words. You can't undo this.`,'Delete pack',()=>{S.packs=S.packs.filter(p=>p.id!==id);S.off=S.off.filter(x=>x!==id);S.draft=null;go('home')})}
 };
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b||b.disabled||Date.now()<hush)return;
@@ -860,27 +823,51 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{const t=e.target;
   if(t.dataset.p){byId(t.dataset.p).name=t.value;drawDup()}
-  else if(t.id==='d-name')S.draft.name=t.value;else if(t.id==='d-text'){S.draft.text=t.value;tally()}else if(t.id==='d-topic')S.draft.topic=t.value;
+  else if(t.id==='d-name')S.draft.name=t.value;else if(t.id==='d-text'){S.draft.text=t.value;tally()}
   save();
 });
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&open&&!shown)A.close();
   if(e.key!=='Enter')return;
-  if(e.target.id==='d-topic'){e.preventDefault();if(sample&&!busy)make()}
-  else if(e.target.dataset?.p&&e.target.tagName==='INPUT'){e.preventDefault();const all=[...document.querySelectorAll('#players input')],at=all.indexOf(e.target),n=at<0?null:all[at+1];n?n.focus():e.target.blur()}
+  if(e.target.dataset?.p&&e.target.tagName==='INPUT'){e.preventDefault();const all=[...document.querySelectorAll('#players input')],at=all.indexOf(e.target),n=at<0?null:all[at+1];n?n.focus():e.target.blur()}
 });
 
 // ---------- Start: pick up exactly where it was left, always with the cards face down ----------
-function start(d){
-  let o=d&&d.players?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
+function start(){
+  let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
   if(o&&Array.isArray(o.players))S={...S,...o};
   const u=new Set;for(const p of S.players){let k=(+p.k||0)%16;for(let i=0;u.has(k)&&i<16;i++)k=(k+1)%16;u.add(k);p.k=k}
   while(S.players.length<(o?3:6))addP();
-  if(!V[S.view]&&S.view!=='home'||(['deal','talk','reveal'].includes(S.view)&&!S.round)||(['list','ai'].includes(S.view)&&!S.draft)||(S.view==='pack'&&!getP(S.pid))||(S.view==='me'&&!byId(S.me)))S.view='home';
-  render();connect();
+  if(!V[S.view]&&S.view!=='home'||(['deal','talk','reveal'].includes(S.view)&&!S.round)||(S.view==='list'&&!S.draft)||(S.view==='pack'&&!getP(S.pid))||(S.view==='me'&&!byId(S.me)))S.view='home';
+  render();
 }
-window.claude?.hot?.snapshot(()=>S);
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+
+// ---------- Installed app: Home Screen help, offline copy and updates ----------
+// iPhones never offer to install, so show how. The button goes away once the game runs from the Home Screen.
+const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const installed=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
+$('#inst').hidden=!iOS||installed;
+function install(){
+  const d=$('#ask');d.innerHTML=`<h3 id="ask-t" style="font-size:28px;margin-bottom:16px">Add to your Home Screen</h3><ol class="steps" id="ask-b"><li><span>In Safari, tap ${ic('share')} <b>Share</b>. If you don't see it, tap the <b>three dots</b> first.</span></li><li><span>Scroll down and tap <b>Add to Home Screen</b>.</span></li><li><span>Leave <b>Open as Web App</b> on if you see it, then tap <b>Add</b>.</span></li><li><span>Open Imposter from its new icon <b>once while you have internet</b>. After that it works offline.</span></li></ol><p class="soft">The new icon starts fresh, so add your players and packs there.</p><button class="btn" id="ask-no">Got it</button>`;
+  $('#ask-no').onclick=()=>d.close();d.showModal();
+}
+// A new version downloads quietly and waits. It only takes over when someone taps Update, and that button
+// lives on the setup screen, so a round is never interrupted.
+let reg=null;
+const drawUpd=()=>{$('#upd').hidden=!(reg?.waiting&&navigator.serviceWorker.controller)};
+function update(){
+  const w=reg?.waiting;if(!w||S.round)return;
+  w.addEventListener('statechange',()=>{if(w.state==='activated')location.reload()});w.postMessage('update');
+}
+async function offline(){
+  if(!('serviceWorker' in navigator))return;
+  try{reg=await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'})}catch{return}
+  const watch=w=>w?.addEventListener('statechange',drawUpd);
+  watch(reg.installing);reg.addEventListener('updatefound',()=>watch(reg.installing));drawUpd();
+  // A Home Screen app can stay open for days, so look for a new version whenever it comes back into view.
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})});
+}
+start();offline();
 }
 </script>
 </body>
