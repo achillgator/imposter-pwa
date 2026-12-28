@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Imposter</title>
+<meta name="claude:search" content="A pass-the-phone imposter party game, like Undercover or Spyfall. Pick the players, deal secret words from colourful name cards, then talk and vote in person. Reveals the imposter, keeps score, and has editable word packs plus custom packs typed as a list or made by Claude, player faces to pick and color, and a step-by-step how to play. Bold colour-block tiles with cartoon faces.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Inter:wght@400;600&display=swap">
+<style>
+/* Colour-Block Bento tokens. Dark is the app default; light is warm paper. */
+:root{color-scheme:dark;--surface:#222;--raised:#2A2A2A;--track:#3D3D3D;--ink:#F4F1EA;--muted:#A6A6A6;--edge:transparent;--outline:#999;--flag:#ED6279;--nav:#3D3D3D;
+--on:#1C1C1C;--fill:#F4F1EA;--pill:#fff;--t0:#EE6B55;--t1:#A9E2EC;--t2:#F3CF6B;--t3:#7C7AF0;--t4:#C9D3C7;
+--disp:"Barlow Condensed","Archivo Narrow","Arial Narrow",sans-serif;--ring:0 0 0 2px #1c1c1c,0 0 0 4px #f4f1ea}
+:root[data-theme=light]{color-scheme:light;--surface:#F4F1EA;--raised:#fff;--track:#DDD8CC;--ink:#1C1C1C;--muted:#666;--edge:#1C1C1C;--outline:#1C1C1C;--flag:#C43C58;--nav:#1C1C1C}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--surface);color:var(--ink);font:400 16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--disp);font-weight:600;text-transform:uppercase;line-height:1;text-wrap:balance}
+h2{font-size:28px}h3{font-size:20px}h1:focus,h2:focus{outline:0}
+.wrap{max-width:640px;margin:auto;padding:16px}.soft{color:var(--muted);font-size:14px}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:0;box-shadow:var(--ring)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btn{display:block;width:100%;min-height:52px;padding:12px 20px;border-radius:99px;font-weight:600;font-size:17px;background:var(--ink);color:var(--surface);transition:transform .15s}
+.btn:active{transform:scale(.98)}.btn.two{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--outline)}.btn.bare{background:none;color:var(--ink);text-decoration:underline;text-underline-offset:4px;font-size:15px}
+.btn.two:focus-visible{box-shadow:var(--ring)}
+.ic{flex:none;display:inline-block;vertical-align:-.24em}.btn .ic,.seg .ic{margin-right:8px}
+.stack{display:grid;gap:12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<main id="home" class="wrap">
+<style>
+.hero{background:var(--t0);color:var(--on);border-radius:22px;padding:20px 20px 0;overflow:hidden;position:relative}
+.hero h1{font-size:52px}.hero p{max-width:26ch;margin-top:6px}
+.hero claude-share{position:absolute;top:14px;right:12px;--claude-color:#1c1c1c;--claude-background:transparent}
+.crowd{display:flex;margin:14px -6px -14px}.crowd svg{flex:1;margin:0 -3px}.crowd svg:nth-child(even){transform:translateY(-9px)}
+section{margin-top:32px}.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.step{display:flex;align-items:center;gap:4px}.step button{width:44px;height:44px;border-radius:50%;background:var(--pill);color:var(--on);box-shadow:0 0 0 1.5px var(--edge);font-size:24px;line-height:1}
+.step button:focus-visible{box-shadow:var(--ring)}.step output{font-weight:600;font-size:24px;min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
+#players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pl{border-radius:18px;padding:10px;color:var(--on);position:relative}.pl svg{width:56px;display:block;margin-bottom:8px}
+.pl input{width:100%;height:44px;border:0;border-radius:99px;background:var(--pill);padding:0 14px;font-weight:600}.pl input::placeholder{color:#6b6b6b;font-weight:400}
+.pl .dx{position:absolute;top:4px;right:4px;width:44px;height:44px;border-radius:50%}.pl .fb{display:block;position:relative;border-radius:18px;padding:0;margin-bottom:8px}.pl .fb svg{margin:0}.fb i{position:absolute;right:-8px;bottom:-4px;width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid #1c1c1c;display:grid;place-items:center}.pl .fb i svg{width:13px}
+.warn{background:#F3CF6B;color:#1C1C1C;border-radius:18px;padding:12px 16px;margin-top:12px;font-size:15px;font-weight:600}
+.howb{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;margin-top:12px;border-radius:99px;background:#1C1C1C;color:#F4F1EA;font-weight:600;font-size:15px}
+@media(min-width:560px){#players{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<div id="t-play">
+<header class="hero"><h1>Imposter</h1><p>Everyone gets a word. The imposter's is a little off.</p><button class="howb" data-a="how" data-ic="quiet" data-s="18">How to play</button><claude-share></claude-share><div class="crowd" id="crowd" aria-hidden="true"></div></header>
+
+<section aria-labelledby="h-pl"><div class="head"><h2 id="h-pl">Players</h2><div class="step"><button data-a="less" id="less" aria-label="Remove a player">−</button><output id="num"></output><button data-a="more" id="more" aria-label="Add a player">+</button></div></div>
+<div id="players"></div><p class="warn dup" role="status" hidden></p><p class="soft" style="margin-top:10px">Tap a face to change it.</p></section>
+
+<section id="scores" aria-labelledby="h-s" hidden><div class="head"><h2 id="h-s">Scores</h2><span class="soft" id="goalt" style="flex:1"></span><button class="link" data-a="reset">Reset</button></div><ol class="score" id="slist"></ol></section>
+</div>
+
+<style>
+.opts{display:grid;gap:8px}.opt{display:grid;grid-template-columns:22px 1fr auto;gap:12px;align-items:center;text-align:left;padding:12px 16px;border-radius:18px;background:var(--raised);min-height:60px}
+.opt i{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--outline)}.opt b{display:block;font-weight:600}.opt span span{font-size:14px;color:var(--muted)}
+.opt[aria-checked=true]{background:var(--ink);color:var(--surface)}.opt[aria-checked=true] span span{color:inherit}.opt[aria-checked=true] i{box-shadow:inset 0 0 0 7px var(--surface),inset 0 0 0 11px var(--ink);background:var(--surface)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--raised);border-radius:99px;padding:4px}
+.seg button{min-height:44px;border-radius:99px;font-weight:600}.seg [aria-checked=true],.seg [aria-pressed=true]{background:var(--ink);color:var(--surface)}
+.sub{font-weight:600;margin:20px 0 8px}
+</style>
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{min-height:44px;padding:0 16px;border-radius:99px;box-shadow:inset 0 0 0 2px var(--outline);font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:8px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--surface);box-shadow:none}.chip:focus-visible{box-shadow:var(--ring)}
+.mine{display:grid;gap:8px}.row{display:flex;align-items:center;gap:8px;background:var(--raised);border-radius:18px;padding:8px 8px 8px 16px}.row>div{flex:1;overflow-wrap:anywhere}.row b{font-weight:600;display:block}
+.row .ed{min-height:44px;padding:0 12px;text-decoration:underline;text-underline-offset:4px;font-size:15px}
+.tog{width:56px;height:44px;border-radius:99px;display:grid;place-items:center}.tog i{width:48px;height:28px;border-radius:99px;box-shadow:inset 0 0 0 2px var(--outline);position:relative;display:block}
+.tog i::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:var(--outline);top:6px;left:6px;transition:left .2s cubic-bezier(.34,1.56,.64,1)}.tog[aria-checked=true] i{background:var(--ink)}.tog[aria-checked=true] i::after{left:26px;background:var(--surface)}
+.new{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}.new button{border-radius:18px;padding:16px;text-align:left;color:var(--on);display:grid;gap:6px;align-content:start}.new span{font-size:14px;line-height:1.35}
+.score{display:grid;gap:4px;list-style:none;margin:0;padding:0}.score li{display:flex;align-items:center;gap:12px;padding:6px 16px 6px 8px;border-radius:14px}.score li:nth-child(odd){background:var(--raised)}.score svg{width:36px;flex:none}.score span{flex:1;overflow-wrap:anywhere;font-weight:600}.score em{font-style:normal;font-size:14px;color:var(--muted)}.score b{font-weight:600;font-size:22px;font-variant-numeric:tabular-nums}
+.link{color:var(--muted);font-size:14px;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+#home{min-height:100dvh;display:flex;flex-direction:column;padding-bottom:0}#home>div>section:first-of-type{margin-top:8px}#home>#t-play>section:first-of-type{margin-top:28px}
+.dock{position:sticky;bottom:0;margin-top:auto;padding:12px 0;background:var(--surface);z-index:10;display:grid;gap:12px}
+.sum{display:block;width:100%;min-height:40px;font-size:14px;color:var(--muted);margin-bottom:4px}.sum u{color:var(--ink);text-underline-offset:3px;margin-left:4px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:99px;background:var(--nav);color:#F4F1EA}.tabs button{min-height:48px;border-radius:99px;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .15s}
+.tabs [aria-current]{background:var(--pill);color:var(--on)}
+</style>
+<div id="t-packs" hidden>
+<section aria-labelledby="h-w"><div class="head"><h2 id="h-w">Word packs</h2><button class="link" id="allbtn" data-a="all"></button></div>
+<p class="soft" style="margin:-6px 0 12px">Open a pack to see and change its words.</p><div id="packs"></div>
+<div id="mine"></div>
+<div class="new"><button data-a="ai" style="background:var(--t3)"><h3>Ask Claude</h3><span>Name any topic and Claude makes the pack.</span></button><button data-a="list" style="background:var(--t2)"><h3>Type a list</h3><span>Add words. The game draws any two.</span></button></div></section>
+</div>
+
+<div id="t-set" hidden>
+<section aria-labelledby="h-g"><div class="head"><h2 id="h-g" data-ic="imposter" data-s="30" style="display:flex;align-items:center;gap:10px">The imposter</h2></div>
+<div class="opts" role="radiogroup" aria-label="What the imposter sees" id="modes"></div>
+<div id="dbox"><p class="sub" id="l-d">How close the words are</p><div class="seg" role="radiogroup" aria-labelledby="l-d" id="diffs"></div><p class="soft" id="dnote" style="margin-top:8px"></p></div>
+<p class="sub" id="l-c">How many imposters</p><div class="seg" role="radiogroup" aria-labelledby="l-c" id="counts"></div><p class="soft" id="cnote" style="margin-top:8px"></p></section>
+
+<style>.style{border-radius:18px;background:var(--raised);padding:14px 16px;margin-top:16px}.style b{font-weight:600;display:block;margin-bottom:2px}</style>
+<section aria-labelledby="h-y"><div class="head" style="margin-bottom:0"><h2 id="h-y">Game style</h2></div>
+<p class="sub" id="l-z">Words in play from each pack</p><div class="seg" role="radiogroup" aria-labelledby="l-z" id="sizes"></div>
+<p class="sub" id="l-t">How much pack size counts</p><div class="seg" role="radiogroup" aria-labelledby="l-t" id="tilts"></div>
+<div class="style" aria-live="polite"><b id="yname"></b><span class="soft" id="ytext"></span></div></section>
+<section aria-labelledby="h-e"><div class="head" style="margin-bottom:0"><h2 id="h-e">Extras</h2></div>
+<p class="sub" id="l-w">Play to a winning score</p><div class="seg" role="radiogroup" aria-labelledby="l-w" id="goals"></div><p class="soft" id="gnote" style="margin-top:8px"></p>
+<div class="row" style="margin-top:20px"><div><b>Last chance</b><span class="soft">A caught imposter can guess everyone's word to steal 1 point.</span></div><button class="tog" role="switch" id="lastt" aria-label="Last chance" data-a="last"><i></i></button></div></section>
+
+
+
+</div>
+<div class="dock"><div id="go"><button class="sum" data-a="tab" data-v="set" id="sum"></button><button class="btn" data-a="deal" id="deal" data-ic="deal">Deal the words</button></div>
+<nav class="tabs" aria-label="Game setup"><button data-a="tab" data-v="play" data-ic="play">Play</button><button data-a="tab" data-v="packs" data-ic="packs">Packs</button><button data-a="tab" data-v="set" data-ic="set">Settings</button></nav></div>
+</main>
+
+<style>
+.sh{display:flex;align-items:center;gap:12px;min-height:44px}.sh h2{flex:1}.rb{width:44px;height:44px;flex:none;border-radius:50%;background:var(--pill);color:var(--on);box-shadow:0 0 0 1.5px var(--edge);display:grid;place-items:center}.rb:focus-visible{box-shadow:var(--ring)}
+.enter>*{animation:up .36s backwards}.enter>:nth-child(2){animation-delay:.05s}.enter>:nth-child(3){animation-delay:.1s}.enter>:nth-child(n+4){animation-delay:.15s}
+dialog{border:0;padding:24px;background:var(--raised);color:var(--ink);width:min(480px,100%);max-width:none;border-radius:22px}dialog::backdrop{background:#1c1c1c99}
+dialog[open]{animation:sheet .4s cubic-bezier(.34,1.3,.64,1) backwards}dialog p{margin:8px 0 20px}dialog .sq{width:48px;height:48px;border-radius:12px;background:#ED6279;color:#1C1C1C;display:grid;place-items:center;margin-bottom:14px}
+.btn.bad{background:#ED6279;color:#1C1C1C}@media(max-width:600px){dialog{margin:auto 0 0;border-radius:22px 22px 0 0;padding-bottom:28px}}
+@keyframes sheet{from{transform:translateY(60px);opacity:0}}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;margin:auto;max-width:480px;z-index:60;display:flex;align-items:center;gap:4px;background:var(--ink);color:var(--surface);border-radius:18px;padding:6px 6px 6px 18px;font-size:15px;animation:up .24s}
+#toast span{flex:1;overflow-wrap:anywhere}#toast button{min-height:44px;min-width:44px;padding:0 10px;font-weight:600}#toast [data-a=undo]{text-decoration:underline;text-underline-offset:4px}
+.stage{position:relative;display:grid;place-items:center}.stage .hush{position:absolute;inset:20px 0 12px;border-radius:22px;background:var(--raised);color:var(--ink);display:grid;place-content:center;justify-items:center;gap:14px;opacity:0;pointer-events:none;z-index:2;font:600 28px/1 var(--disp);text-transform:uppercase}
+.fresh .hush{animation:hush 1.35s both}.hush .ic{animation:wob .32s 4 alternate ease-in-out}@keyframes hush{0%,86%{opacity:1}100%{opacity:0}}@keyframes wob{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+.fresh .imps svg,.fresh .big h2{animation:pop .55s 1.2s cubic-bezier(.34,1.56,.64,1) backwards}.fresh .big h2{animation-delay:1.35s}@keyframes pop{from{transform:scale(.3)}}.fresh~*{animation:up .4s 1.7s backwards}
+.burst{position:absolute;left:50%;top:38%;width:0;height:0;pointer-events:none;z-index:3}.burst svg{position:absolute;opacity:0;margin:calc(var(--s)*-.5);width:var(--s);height:var(--s)}.fresh .burst svg{animation:fly 1.1s 1.2s cubic-bezier(.15,.75,.3,1) both}
+@keyframes fly{0%{opacity:0;transform:scale(.2)}1%{opacity:1}65%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+.pk svg.ic{width:18px}.pk{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:8px 16px;border-radius:99px;background:#fff;color:#1C1C1C;font-weight:600;font-size:15px!important;overflow-wrap:anywhere}
+.hop{animation:pop .5s cubic-bezier(.34,1.56,.64,1)}.score .crown{color:var(--ink);display:inline-flex}
+.deal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}.deal.many{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{border-radius:22px;color:var(--on);padding:14px 10px;min-height:148px;display:grid;justify-items:center;align-content:center;gap:10px;animation:up .36s backwards;animation-delay:calc(var(--i)*50ms);
+transition:transform .15s}.card:active{transform:scale(.96)}
+.card svg{width:min(76px,80%)}.card strong{font:600 26px/1 var(--disp);text-transform:uppercase;overflow-wrap:anywhere;text-align:center}.many .card strong{font-size:21px}.many .card{min-height:124px}
+.card.seen{background:var(--raised)!important;color:var(--muted)}.card.seen svg{opacity:.35}.card small{font-size:14px}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+.secret{position:fixed;inset:0;z-index:9;color:var(--on);overflow:auto;display:grid}
+.secret>div{width:100%;max-width:520px;margin:auto;padding:24px;min-height:100%;display:grid;grid-template-rows:1fr auto;gap:24px;text-align:center}
+.mid{align-self:center;display:grid;justify-items:center;gap:14px}.mid svg{width:min(190px,48vw)}.mid h2{font-size:48px;overflow-wrap:anywhere}.mid p{font-size:17px;max-width:30ch}
+.secret .btn.two{background:none;color:var(--on);box-shadow:inset 0 0 0 2px var(--on)}
+.hb{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.hb [data-hold]{touch-action:none;cursor:pointer}
+.orb{position:relative;width:min(250px,64vw);aspect-ratio:1;display:grid;place-items:center}.mid .orb>svg{width:70%;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}.mid .orb .ring{position:absolute;inset:0;width:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke:#1C1C1C;stroke-width:5;stroke-linecap:round}.ring .tr{opacity:.16}.ring .go{stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .2s,opacity .2s}
+.holding .ring .go{stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset .8s linear}.holding .orb>svg:first-child{animation:shiver .16s infinite alternate linear,grow .8s forwards}@keyframes shiver{from{rotate:-3deg}to{rotate:3deg}}@keyframes grow{to{scale:1.16}}
+.holdb{position:relative;overflow:hidden;isolation:isolate}.holdb::before{content:"";position:absolute;inset:0;z-index:-1;background:#ffffff40;transform:scaleX(0);transform-origin:left;transition:transform .2s}.holding .holdb::before{transform:none;transition:transform .8s linear}
+.early .orb{animation:no .3s}@keyframes no{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shown>div{animation:iris .5s cubic-bezier(.2,.8,.2,1)}@keyframes iris{from{clip-path:circle(0 at 50% 40%)}to{clip-path:circle(120% at 50% 40%)}}.shown .word{animation:pop .5s .08s cubic-bezier(.34,1.56,.64,1) backwards}
+.cd{height:8px;border-radius:99px;background:#1c1c1c2b;overflow:hidden}.cd i{display:block;height:100%;border-radius:99px;background:#1C1C1C;transform-origin:left;animation:drain 8s linear both}@keyframes drain{to{transform:scaleX(0)}}
+.now .burst svg{animation-delay:.05s}.now .imps svg{animation-delay:.05s}.now .big h2{animation-delay:.15s}.now~*{animation-delay:.35s}
+.mid .word{font:600 64px/1 var(--disp);text-transform:uppercase;overflow-wrap:break-word;max-width:100%}
+.secret .btn{background:var(--on);color:var(--fill)}.secret .btn.bare{background:none;color:var(--on)}
+.big{border-radius:22px;color:var(--on);padding:24px 20px;display:grid;justify-items:center;text-align:center;gap:12px;margin:20px 0 12px}.big svg{width:min(150px,40vw)}.big h2{font-size:44px;overflow-wrap:anywhere}
+.words{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.words div{border-radius:18px;padding:16px;background:var(--raised)}.words p{font-size:14px;color:var(--muted);margin-bottom:6px}.words strong{font:600 28px/1 var(--disp);text-transform:uppercase;overflow-wrap:anywhere}
+.row .pko{flex:1;display:flex;align-items:center;gap:14px;text-align:left;min-height:48px;border-radius:12px}.pko>span{flex:1;overflow-wrap:anywhere}.pko .ic:last-child{color:var(--muted)}#packs{display:grid;gap:8px}
+.wg{background:var(--raised);border-radius:18px;padding:10px 14px 14px;margin-top:12px}.wg header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.wg header button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;margin-right:-8px}
+.ws{display:flex;flex-wrap:wrap;gap:8px}.tw{display:inline-flex;flex-wrap:wrap;background:var(--surface);border-radius:22px;max-width:100%}.tw button{min-height:44px;padding:0 14px;border-radius:99px;font-size:15px;font-weight:600;overflow-wrap:anywhere}.tw button+button{padding-left:4px}.tw button+button::before{content:"/";color:var(--muted);margin-right:9px;font-weight:400}.add{min-height:44px;padding:0 16px;border-radius:99px;box-shadow:inset 0 0 0 2px var(--outline);font-weight:600;font-size:15px}.add:focus-visible{box-shadow:var(--ring)}
+.me{position:sticky;top:8px;z-index:5;display:flex;align-items:center;gap:16px;border-radius:22px;padding:16px;color:#1C1C1C;margin-top:16px;transition:background .2s}.me>svg{width:96px;flex:none}.me input{flex:1;width:100%;min-height:52px;border:0;border-radius:99px;background:#fff;color:#1c1c1c;padding:0 18px;font-weight:600;font-size:17px}
+.faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}.faces button{border-radius:18px;padding:8px;background:var(--raised)}.faces svg{display:block;width:100%}.faces [aria-checked=true]{background:var(--ink)}
+.sw{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.sw button{height:48px;border-radius:14px;display:grid;place-items:center;color:#1C1C1C;box-shadow:0 0 0 1.5px var(--edge)}.sw button:focus-visible{box-shadow:var(--ring)}.sw [aria-checked=true]{box-shadow:0 0 0 3px var(--surface),0 0 0 6px var(--ink)}
+.chance{border-radius:18px;background:#F3CF6B;color:#1C1C1C;padding:18px;margin:4px 0 16px;display:grid;gap:12px}.chance .btn{background:#1C1C1C;color:#F4F1EA}
+#how{position:fixed;inset:0;width:100%;height:100%;max-height:none;margin:0;padding:0;border-radius:0;color:#1C1C1C;transition:background .35s;animation:none;overflow:hidden}#how[open]{display:flex;flex-direction:column}
+.ht{display:flex;align-items:center;gap:12px;padding:16px;width:100%;max-width:640px;margin:auto}.bars{flex:1;display:flex;gap:5px}.bars i{flex:1;height:6px;border-radius:99px;background:#1c1c1c2e}.bars .on{background:#1C1C1C}.ht button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+.hs{flex:1;display:flex;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;outline:0}.hs::-webkit-scrollbar{display:none}.hs>section{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;margin:0;padding:8px 24px;overflow:hidden auto;display:grid;align-content:center;justify-items:center;text-align:center;gap:16px}.hs h2{font-size:44px}.hs p{margin:0;font-size:18px;line-height:1.5;max-width:34ch}
+.hs ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;text-align:left;max-width:420px}.hs li{background:#ffffff8c;border-radius:14px;padding:12px 16px;font-size:16px}.hs li b{font-weight:600;display:block}
+.hv{display:flex;justify-content:center;align-items:flex-end;gap:12px;flex-wrap:wrap;max-width:420px}.hv svg{width:84px}.hv .mc{background:#fff;border-radius:18px;padding:14px 10px;width:104px;display:grid;justify-items:center;gap:8px;font:600 22px/1 var(--disp);text-transform:uppercase}.hv .mc svg{width:60px}.hv .mc.odd{background:#1C1C1C;color:#F4F1EA;transform:translateY(-10px) rotate(4deg)}.hv .tl{width:72px;height:72px;border-radius:18px;background:#fff;display:grid;place-items:center}.hv .tl svg{width:36px}.hv .say{background:#fff;border-radius:18px;padding:12px 16px;font-weight:600;align-self:center;max-width:230px;text-align:left}
+.hf{display:flex;gap:12px;padding:12px 16px 20px;width:100%;max-width:640px;margin:auto}.hf .btn{background:#1C1C1C;color:#F4F1EA}.hf .btn.two{background:none;color:#1C1C1C;box-shadow:inset 0 0 0 2px #1C1C1C}
+.vote{display:grid;gap:8px;margin:8px 0 12px}
+.imps{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}.imps svg{width:min(130px,34vw)}
+label{font-weight:600;font-size:15px;display:block;margin-bottom:6px}.f input,.f textarea,.f select{font:inherit;width:100%;border:0;background:var(--pill);color:#1c1c1c;box-shadow:0 0 0 1.5px var(--edge);padding:12px 18px;border-radius:26px;min-height:52px}.f textarea{border-radius:14px;min-height:240px;resize:vertical;line-height:1.6}
+.f input:focus-visible,.f textarea:focus-visible,.f select:focus-visible{outline:0;box-shadow:var(--ring)}.f p{margin-top:6px}.err{color:var(--flag);font-weight:600;font-size:15px}
+</style>
+<main id="stage" class="wrap" hidden></main>
+<div id="over"></div>
+<dialog id="ask" role="alertdialog" aria-labelledby="ask-t" aria-describedby="ask-b"></dialog>
+<dialog id="how" aria-label="How to play"></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+{
+// ---------- Words ----------
+// One group per line: "Hint: word / near-twin, word / near-twin". A comma starts a new item; " / " joins near-twins.
+// Hard draws two near-twins. Medium draws two items from one line. Easy draws from two lines in the same block (blank lines split blocks).
+const BUILT = {
+food:['Food',`Hot drink: Coffee / Espresso / Latte, Tea / Chai, Hot chocolate / Chocolate milk
+Cold drink: Lemonade / Iced tea, Orange juice / Apple juice, Smoothie / Milkshake, Coke / Pepsi / Dr Pepper, Water / Sparkling water
+Frozen treat: Ice cream / Frozen yogurt / Gelato, Popsicle / Ice cream bar, Snow cone / Slushie
+
+Fast food: Burger / Cheeseburger, Hot dog / Corn dog, Chicken nuggets / Chicken tenders, Fries / Tater tots / Onion rings
+Italian food: Pizza / Calzone, Lasagna / Ravioli, Spaghetti / Fettuccine Alfredo, Garlic bread / Breadsticks
+Mexican food: Taco / Burrito, Quesadilla / Nachos, Guacamole / Salsa
+Asian food: Sushi / Sashimi, Ramen / Pho, Dumplings / Egg rolls, Fried rice / Chow mein
+Indian food: Samosa / Pakora, Naan / Roti, Biryani / Pulao, Butter chicken / Tikka masala
+Condiment: Ketchup / BBQ sauce, Mayo / Ranch, Mustard / Hot sauce
+
+Breakfast: Pancakes / Waffles / French toast, Cereal / Granola, Bagel / English muffin, Bacon / Sausage
+Fruit: Watermelon / Cantaloupe, Pineapple / Mango, Strawberry / Raspberry / Blueberry, Orange / Tangerine
+Vegetable: Broccoli / Cauliflower, Carrot / Celery, Cucumber / Zucchini / Pickle, Corn / Peas
+
+Candy: M&M's / Skittles, Snickers / Twix, Gummy bears / Sour Patch Kids, Lollipop / Jolly Rancher
+Dessert: Brownie / Cookie, Cupcake / Muffin, Donut / Churro, Cheesecake / Pie
+Snack: Popcorn / Caramel corn, Potato chips / Doritos, Pretzel / Cheez-Its`],
+animals:['Animals',`Big cat: Lion / Tiger, Cheetah / Leopard / Jaguar, Cougar / Lynx
+Forest or bear: Wolf / Coyote, Fox / Raccoon, Grizzly bear / Polar bear, Panda / Koala
+Safari animal: Elephant / Mammoth, Giraffe / Zebra, Rhino / Hippo, Gorilla / Chimpanzee
+Unusual animal: Kangaroo / Wallaby, Sloth / Anteater, Camel / Llama / Alpaca, Platypus / Beaver
+Extinct or made up: T. rex / Velociraptor, Unicorn / Pegasus, Bigfoot / Yeti, Dragon / Phoenix
+
+Pet: Dog / Cat, Hamster / Guinea pig, Goldfish / Betta fish, Parrot / Parakeet
+Farm animal: Horse / Donkey, Sheep / Goat, Chicken / Turkey, Cow / Bull, Duck / Goose
+Small animal: Squirrel / Chipmunk, Rabbit / Hare, Mouse / Rat, Hedgehog / Porcupine
+
+Sea animal: Shark / Orca, Dolphin / Whale, Octopus / Squid, Jellyfish / Stingray, Seal / Sea lion / Walrus, Crab / Lobster
+Reptile or amphibian: Cobra / Rattlesnake, Crocodile / Alligator, Frog / Toad, Turtle / Tortoise, Lizard / Gecko / Iguana
+
+Bird: Eagle / Hawk, Owl / Crow, Penguin / Puffin, Flamingo / Swan, Seagull / Pigeon
+Bug: Mosquito / Fly, Bee / Wasp, Spider / Scorpion, Butterfly / Moth, Ant / Termite`],
+places:['Places',`Vacation spot: Beach / Lake, Ski resort / Sledding hill, Cruise ship / Yacht, Theme park / Carnival, Campground / RV park
+Fun day out: Zoo / Aquarium, Museum / Art gallery, Water park / Public pool, Arcade / Bowling alley, Movie theater / Concert hall
+In nature: Waterfall / River, Volcano / Mountain, Desert / Canyon, Rainforest / Forest, Cave / Tunnel
+
+Place to eat: Food court / Cafeteria, Drive-through / Food truck, Buffet / Diner, Coffee shop / Bakery
+Store: Costco / Sam's Club, Target / Walmart, Best Buy / Apple Store, IKEA / Home Depot, Gas station / 7-Eleven
+Everyday stop: Airport / Train station, Dentist's office / Doctor's office, Barbershop / Nail salon, Library / Bookstore, Post office / Bank
+Room in a house: Kitchen / Dining room, Bathroom / Laundry room, Basement / Attic, Garage / Shed
+
+US city: New York / Chicago, Los Angeles / San Francisco, Miami / Orlando, Las Vegas
+US state: Texas / Arizona, California / Florida, Hawaii / Alaska, Washington / Oregon
+Country: England / Scotland, Italy / Spain, Japan / China, Mexico / Brazil, Australia / New Zealand
+World city: London / Paris, Tokyo / Seoul, Dubai / Singapore, Rome / Athens
+Landmark: Eiffel Tower / Leaning Tower of Pisa, Statue of Liberty / Mount Rushmore, Great Wall of China / Pyramids, Empire State Building / Burj Khalifa
+Around Seattle: Space Needle / Seattle Great Wheel, Mount Rainier / Mount Si, Pike Place Market / Seattle Center`],
+sports:['Sports',`Ball sport: Football / Rugby, Soccer / Kickball, Volleyball / Beach volleyball, Water polo / Handball, Basketball
+Stick or bat sport: Baseball / Softball / Cricket, Lacrosse / Field hockey, Ice hockey / Street hockey, Golf / Mini golf
+Racket sport: Tennis / Pickleball, Badminton / Squash, Ping pong / Air hockey
+Combat sport: Boxing / Kickboxing, Wrestling / Judo, Taekwondo / Karate, Fencing
+
+Board or snow sport: Surfing / Wakeboarding, Skateboarding / Longboarding, Snowboarding / Skiing
+Race: Marathon / Half marathon, Sprint / Relay race, Cycling / Mountain biking, Rowing / Kayaking, NASCAR / Formula 1
+Olympic event: Gymnastics / Cheerleading, Figure skating / Speed skating, High jump / Long jump / Pole vault, Javelin / Shot put, Bobsled / Luge
+Workout: Push-up / Bench press, Squat / Lunge, Pull-up / Chin-up, Plank / Sit-up, Treadmill / Stair climber
+
+Sports gear: Helmet / Face mask, Cleats / Running shoes, Mouthguard / Shin guards, Whistle / Stopwatch
+Person at a game: Referee / Umpire, Coach / Team captain, Goalie / Defender, Mascot / Cheerleader
+Way to score: Touchdown / Field goal, Slam dunk / Layup / Three-pointer, Home run / Grand slam, Penalty kick / Free kick
+Big event: Super Bowl / World Series, Winter Olympics / Summer Olympics, World Cup / Champions League, March Madness / NBA Finals`],
+athletes:['Athletes',`Basketball star: Michael Jordan / Kobe Bryant, LeBron James / Kevin Durant, Stephen Curry / Klay Thompson, Shaquille O'Neal / Charles Barkley, Caitlin Clark / Angel Reese
+Soccer star: Lionel Messi / Cristiano Ronaldo, Kylian Mbappé / Erling Haaland, Neymar / Pelé, Alex Morgan / Megan Rapinoe, David Beckham
+Football star: Tom Brady / Patrick Mahomes, Travis Kelce / Rob Gronkowski, Marshawn Lynch / Derrick Henry, Russell Wilson / Josh Allen
+Baseball star: Shohei Ohtani / Aaron Judge, Babe Ruth / Jackie Robinson, Ken Griffey Jr. / Ichiro Suzuki
+Tennis star: Serena Williams / Venus Williams, Roger Federer / Rafael Nadal / Novak Djokovic, Coco Gauff / Naomi Osaka
+Fighter: Muhammad Ali / Mike Tyson, Conor McGregor / Khabib Nurmagomedov, Bruce Lee / Jackie Chan
+Wrestler: John Cena / The Rock, Hulk Hogan / The Undertaker
+Olympian: Usain Bolt / Noah Lyles, Michael Phelps / Katie Ledecky, Simone Biles / Suni Lee, Shaun White / Chloe Kim
+One of a kind: Tiger Woods / Rory McIlroy, Lewis Hamilton / Max Verstappen, Wayne Gretzky / Alex Ovechkin, Tony Hawk`],
+movies:['Movies and shows',`Superhero: Batman / Robin, Superman / Supergirl, Iron Man / War Machine, Wonder Woman / Captain Marvel, Spider-Man / Ant-Man
+Villain: Darth Vader / Kylo Ren, Voldemort / Draco Malfoy, Thanos / Ultron, The Joker / Harley Quinn, Maleficent / Ursula / Cruella
+
+Animated movie: Shrek / Puss in Boots, Finding Nemo / Finding Dory, Toy Story / Cars, Frozen / Moana / Tangled, Despicable Me / Minions, Kung Fu Panda
+Cartoon: SpongeBob / The Fairly OddParents, Tom and Jerry / Looney Tunes, Phineas and Ferb / Gravity Falls, The Simpsons / Family Guy, Teen Titans / Ben 10
+Anime: Naruto / Bleach, One Piece / Fairy Tail, Dragon Ball / One Punch Man, Demon Slayer / Jujutsu Kaisen, Pokémon / Yu-Gi-Oh!
+
+Fantasy: Harry Potter / Fantastic Beasts, Lord of the Rings / The Hobbit, Percy Jackson / Narnia, Pirates of the Caribbean
+Space movie: Star Wars / Star Trek, Interstellar / The Martian, Avatar / Dune, Guardians of the Galaxy
+Action movie: Mission Impossible / James Bond, Jurassic Park / King Kong / Godzilla, The Hunger Games / The Maze Runner, Fast and Furious, Top Gun
+Scary movie: Scream / Halloween, Jaws / The Meg, It / Five Nights at Freddy's, A Quiet Place / Bird Box
+
+Streaming show: Stranger Things / Wednesday, Squid Game / Alice in Borderland, Outer Banks / Cobra Kai
+Sitcom: The Office / Parks and Recreation, Friends / How I Met Your Mother, Brooklyn Nine-Nine / Abbott Elementary, Modern Family / Young Sheldon
+Reality or game show: Survivor / The Amazing Race, American Idol / The Voice, Wheel of Fortune / Jeopardy, MasterChef / Hell's Kitchen, Shark Tank`],
+games:['Video games',`Shooter: Fortnite / Apex Legends, Call of Duty / Battlefield / Halo, Valorant / Counter-Strike, Overwatch / Marvel Rivals
+Building or life game: Minecraft / Terraria, The Sims / Animal Crossing, Stardew Valley / Farming Simulator, Roblox
+Sports or party game: NBA 2K / Madden, EA Sports FC / Rocket League, Mario Kart / Forza, Wii Sports / Just Dance
+Open world: GTA V / Red Dead Redemption, Zelda / Elden Ring, Skyrim / The Witcher
+
+Nintendo character: Mario / Luigi, Princess Peach / Princess Daisy, Donkey Kong / Bowser, Yoshi / Toad, Kirby
+Pokémon: Pikachu / Raichu, Charizard / Dragonite, Squirtle / Blastoise, Eevee, Snorlax
+Minecraft mob: Zombie / Skeleton, Creeper / Enderman, Villager / Pillager, Ghast / Blaze, Warden / Ender Dragon
+
+Phone game: Clash Royale / Clash of Clans / Brawl Stars, Subway Surfers / Temple Run, Candy Crush / Block Blast, Flappy Bird / Crossy Road, Among Us
+Arcade game: Pac-Man / Space Invaders, Skee-Ball / Air hockey, Claw machine / Whac-a-Mole, Tetris
+Board or card game: Monopoly / The Game of Life, Chess / Checkers, Uno / Crazy Eights, Scrabble / Boggle, Clue / Guess Who?, Jenga
+
+Console: PlayStation / Xbox, Nintendo Switch / Steam Deck, Wii / GameCube, Gaming PC / Gaming laptop
+Gaming gear: Headset / Earbuds, Controller / Joystick, Keyboard / Mouse, Webcam / Microphone, Monitor / TV`],
+music:['Music',`Rapper: Drake / J. Cole, Kendrick Lamar / Baby Keem, Travis Scott / Playboi Carti, Eminem / 50 Cent, Kanye West / Jay-Z, Nicki Minaj / Cardi B
+Pop star: Taylor Swift / Olivia Rodrigo, Ariana Grande / Sabrina Carpenter, Billie Eilish / Lorde, Justin Bieber / Shawn Mendes, Harry Styles / Ed Sheeran, Selena Gomez / Miley Cyrus
+Big voice: The Weeknd / Bruno Mars, Beyoncé / Rihanna, Michael Jackson / Prince, Adele
+Band: Queen / The Beatles, Coldplay / Imagine Dragons, One Direction / BTS, Metallica / AC/DC, Green Day / Nirvana
+
+Instrument: Guitar / Bass guitar / Ukulele, Violin / Cello, Piano / Keyboard / Organ, Drums / Bongos, Saxophone / Clarinet, Trumpet / Trombone, Flute / Recorder
+Genre: Hip-hop / R&B, Country / Folk, Jazz / Blues, Rock / Metal, K-pop / J-pop, Classical / Opera
+Part of a song: Chorus / Verse, Beat drop / Bass line, Intro / Outro, Guitar solo / Drum solo
+
+Where you hear music: Concert / Music festival, Wedding / School dance, Karaoke night / Open mic night, Elevator / Waiting room
+Way to listen: AirPods / Headphones, Vinyl record / CD, Speaker / Soundbar, Car radio
+Music app: Spotify / Apple Music, YouTube / TikTok, SoundCloud, Shazam`],
+school:['School',`Subject: Algebra / Geometry, Chemistry / Physics / Biology, History / Geography, English / Spanish, PE / Health class, Art / Ceramics
+Person at school: Principal / Vice principal, Teacher / Substitute teacher, Janitor / Lunch lady, School counselor / School nurse, Class clown / Teacher's pet
+Place at school: Gym / Weight room, Locker room / Bathroom, Library / Computer lab, Hallway / Stairs, Parking lot / Playground, Cafeteria
+
+School supply: Pencil / Pen, Highlighter / Marker, Calculator / Ruler, Backpack / Lunchbox, Notebook / Binder, Stapler / Tape
+Thing you get: Report card / Diploma, Detention / Suspension, Hall pass / Late slip, Homework / Extra credit
+Way to get there: School bus / City bus, Bike / Scooter / Skateboard, Carpool, Walking
+
+Schoolwork: Essay / Book report, Group project / Science fair project, Presentation / Speech, Worksheet / Study guide, Lab report
+Test: Pop quiz / Spelling test, Final exam / Midterm, SAT / ACT, Open-note test / Take-home test
+School event: Homecoming / Prom, Graduation / Awards ceremony, Pep rally / Spirit week, Field trip / Field day, Fire drill / Earthquake drill, Picture day
+Club: Debate / Mock trial / Model UN, Robotics / Coding club, Yearbook / School newspaper, DECA / FBLA, Drama / Choir, Marching band / Orchestra
+Excuse: I overslept / I missed the bus, My dog ate it / I left it at home, I was sick / I had a dentist appointment, My Wi-Fi was down / My computer died`],
+teen:['Teen life',`Social app: Instagram / Snapchat, TikTok / YouTube Shorts, Discord / WhatsApp, Reddit / X
+On your phone: Selfie / Mirror selfie, Group chat / FaceTime, Playlist / Podcast, Alarm / Calendar reminder, Meme / GIF
+Late at night: Scrolling / Binge-watching, Midnight snack / Second dinner, Studying / Cramming, Gaming
+
+Hangout: Mall / Outlet mall, Movie theater / Drive-in movie, Bowling alley / Roller rink, Trampoline park / Arcade, Laser tag / Escape room, Sleepover
+Party: Birthday party / Surprise party, Halloween party / Costume contest, Pool party / Beach bonfire, Game night / Movie night, New Year's Eve / Fourth of July
+Family trip: Road trip / Flight, Hotel / Airbnb, Cabin / Campsite, Disneyland / Disney World, Family reunion / Thanksgiving dinner
+
+First job: Lifeguard / Swim instructor, Barista / Waiter, Babysitter / Dog walker, Cashier / Grocery bagger, Camp counselor / Tutor
+Way to pay: Cash / Coins, Apple Pay / Venmo, Gift card / Debit card
+Big milestone: Learner's permit / Driver's license, First job / First paycheck, College acceptance / High school graduation, Turning 16 / Turning 18, First car / First phone
+Chore: Dishes / Wiping the counter, Laundry / Folding clothes, Mowing the lawn / Raking leaves, Taking out the trash / Recycling, Vacuuming / Sweeping
+Bad moment: Cracked phone / Lost phone, Flat tire / Dead car battery, Missed the bus / Overslept, Stubbed toe / Paper cut, Bad haircut
+
+Clothing: Hoodie / Sweatshirt, Sweatpants / Pajama pants / Leggings, Jean jacket / Leather jacket, Crocs / Slides, Baseball cap / Beanie, Jordans / Air Force 1s
+Accessory: Backpack / Tote bag, Sunglasses / Glasses, Necklace / Bracelet, Smartwatch / Fitbit, Water bottle / Stanley cup`],
+marvel:['Marvel characters',`Avenger: Iron Man / War Machine, Captain America / Falcon / Winter Soldier, Thor / Valkyrie, Hulk / She-Hulk, Black Widow / Hawkeye, Ant-Man / Wasp
+Spider hero: Spider-Man / Miles Morales, Spider-Man 2099 / Spider-Man Noir, Spider-Gwen
+X-Men hero: Wolverine / X-23, Storm / Jean Grey, Cyclops / Gambit / Rogue, Nightcrawler / Beast, Professor X
+Guardians crew: Groot / Rocket, Gamora / Nebula, Drax / Mantis, Star-Lord
+Elemental or tough: Human Torch / Iceman, The Thing / Colossus, Mister Fantastic, Invisible Woman
+Magic user: Doctor Strange / Wong, Scarlet Witch / Agatha Harkness
+From Wakanda: Black Panther / Shuri, Okoye / Nakia, M'Baku
+Lone hero: Daredevil / Punisher, Jessica Jones / Luke Cage, Shang-Chi / Iron Fist, Moon Knight / Ghost Rider, Ms. Marvel / Kate Bishop, Deadpool
+Cosmic hero: Captain Marvel / Nova, Silver Surfer / Adam Warlock
+No powers: Nick Fury / Phil Coulson, Happy Hogan / Pepper Potts, Aunt May / MJ
+
+Spider-Man villain: Green Goblin / Doctor Octopus, Venom / Carnage, Mysterio / Vulture, Sandman / Electro / Lizard
+Big villain: Thanos / Ultron, Loki / Hela, Doctor Doom / Kang, Red Skull / Baron Zemo, Killmonger
+X-Men villain: Magneto / Apocalypse, Sabretooth / Juggernaut, Mystique`],
+dune:['Dune and Star Wars',`Atreides family: Paul Atreides / Duke Leto, Lady Jessica / Alia Atreides
+Works for the Atreides: Duncan Idaho / Gurney Halleck, Thufir Hawat / Dr. Yueh
+Harkonnen: Feyd-Rautha / Rabban, Baron Harkonnen, Piter de Vries
+On the Fremen side: Chani / Shishakli, Stilgar / Jamis, Liet-Kynes
+Palace politics: Princess Irulan / Lady Margot Fenring, Emperor Shaddam, Reverend Mother Mohiam
+Part Three newcomer: Scytale / Edric, Hayt
+
+Jedi: Luke Skywalker / Anakin Skywalker, Obi-Wan Kenobi / Qui-Gon Jinn, Yoda / Grogu, Mace Windu, Ahsoka Tano
+Dark side: Darth Vader / Kylo Ren, Darth Maul / Count Dooku, Emperor Palpatine / Snoke
+Droid: R2-D2 / BB-8, C-3PO / K-2SO, Battle droid / Droideka
+Rebel: Han Solo / Lando Calrissian, Princess Leia / Padmé Amidala, Chewbacca
+Star Wars outlaw: Boba Fett / Jango Fett / The Mandalorian, Jabba the Hutt / Greedo
+Star Wars alien: Ewok / Jawa / Porg, Jar Jar Binks
+Star Wars soldier: Stormtrooper / Clone trooper, Captain Rex / Commander Cody, Captain Phasma
+Newer Star Wars movies: Rey / Jyn Erso, Finn / Poe Dameron`]};
+const DIFF=[['easy','Easy','Like Coffee and Lemonade. The imposter sticks out fast.'],['medium','Medium','Like Coffee and Tea. Clues can overlap for a while.'],['hard','Hard','Like Coffee and Latte. Very tough to tell apart.']];
+const MODES=[['quiet','Similar word, not told','Nobody knows who it is, not even them.'],['told','Similar word, and told','They know, and have to blend in.'],['hint','No word, just a hint','They know, and only see the category.']];
+
+// Pack chance = (words in play) ** power. Size = how many words of a pack are in play at once; leftovers rotate in later.
+const SIZES=[24,32,40],TILT=[['A','A little',.25],['B','Some',.5],['C','A lot',1]];
+const STYLE={
+A24:['Quick and personal','Categories come back often, and your small packs get plenty of turns. Good for a short game with close friends.'],
+A32:['Personal mix','A fair spread of categories, with small packs still showing up a lot. Good for friends with inside jokes.'],
+A40:['Long night, close friends','Lots of categories, and small packs still get regular turns.'],
+B24:['Sharp and quick','Categories come back often, so old clues start to matter. Good for small groups who like strategy.'],
+B32:['Even mix','A bit of everything, with some categories coming back. Good for most groups.'],
+B40:['Party mix','Lots of categories, and small packs turn up now and then. Good for mixed ages and long nights.'],
+C24:['Big packs, tight game','Mostly your bigger packs, with categories coming back often. Good for a few rounds with new people.'],
+C32:['Crowd pleaser','Mostly your bigger packs, with a fair spread. Good when some people won\'t get the inside jokes.'],
+C40:['Big group','The widest spread, mostly from your bigger packs. Good for a crowd or people who just met.']};
+
+// ---------- Icons: drawn for this game on the design system's 24px grid, 2px round strokes ----------
+const ICON={
+food:'<path d="M4 11a8 6.5 0 0 1 16 0zM3 14.5c1.5 0 1.5 1.2 3 1.2s1.5-1.2 3-1.2 1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2 1.5-1.2 3-1.2M4 19h16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/>',
+animals:'<path d="M5 10V3.5l4.2 3a9.5 9.5 0 0 1 5.6 0l4.2-3V10c.6 1 1 2.2 1 3.5 0 4.5-3.5 7.5-8 7.5s-8-3-8-7.5C4 12.2 4.4 11 5 10zM9 12.5h.01M15 12.5h.01M10.8 16.2l1.2 1 1.2-1"/>',
+places:'<path d="M12 17s-6-4.5-6-9a6 6 0 0 1 12 0c0 4.5-6 9-6 9z"/><circle cx="12" cy="8" r="1.8"/><path d="M6.5 16.5C4.3 17 3 17.7 3 18.5 3 20 7 21 12 21s9-1 9-2.5c0-.8-1.3-1.5-3.5-2"/>',
+sports:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.7 5.6c3.3 3.6 3.3 9.2 0 12.8M18.3 5.6c-3.3 3.6-3.3 9.2 0 12.8"/>',
+athletes:'<path d="M8 3 2.5 6 4.5 11 7 10v11h10V10l2.5 1 2-5L16 3a4 3.5 0 0 1-8 0zM10.5 12.5l2-1V17"/>',
+movies:'<path d="M5 10h14l-1.8 11H6.8zM9.7 10l.6 11M14.3 10l-.6 11M5 10a3 3 0 0 1 2.6-4.6 4.5 4.5 0 0 1 8.8 0A3 3 0 0 1 19 10"/>',
+games:'<path d="M7 6.5h10a5 5 0 0 1 5 5.5c0 3.7-1 6-2.8 6-1.8 0-2.2-3-4.2-3H9c-2 0-2.4 3-4.2 3C3 18 2 15.7 2 12a5 5 0 0 1 5-5.5zM7.5 9.3v3M6 10.8h3M15.2 11.8h.01M17.5 9.8h.01"/>',
+music:'<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6.5" rx="1.8"/><rect x="17" y="14" width="4" height="6.5" rx="1.8"/><path d="M10.5 14.5v3M13.5 12v5.5"/>',
+school:'<path d="M5 19v-8.5a7 7 0 0 1 14 0V19a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM9.5 3.9V2.5h5v1.4M8.5 21v-4.5a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1V21M9.5 10.5h5"/>',
+teen:'<path d="M11 21H6.5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2H14a2 2 0 0 1 2 2v2M9.5 6h1.5M10.5 10.5H20a1.5 1.5 0 0 1 1.5 1.5v3.5A1.5 1.5 0 0 1 20 17h-3l-3 3v-3h-3.5A1.5 1.5 0 0 1 9 15.5V12a1.5 1.5 0 0 1 1.5-1.5z"/>',
+marvel:'<path d="M2.5 7.5c3.2-1.5 6.5-1.2 9.5.8 3-2 6.3-2.3 9.5-.8.5 5.5-1.7 9.5-5.2 9.5-2.1 0-3.2-1.4-4.3-3.2-1.1 1.8-2.2 3.2-4.3 3.2-3.5 0-5.7-4-5.2-9.5zM6.5 11.3c1.2 0 2.2.5 2.8 1.5M17.5 11.3c-1.2 0-2.2.5-2.8 1.5"/>',
+dune:'<circle cx="8.5" cy="6.5" r="3"/><circle cx="16.5" cy="8.5" r="1.8"/><path d="M2 16.5c3-4 6.3-3.8 9.3-1.2s6.7 2.5 10.7-2.3M2 21c4-3 7.5-2.8 11-1.5 3.2 1.2 6 .9 9-1"/>',
+imposter:'<circle cx="7" cy="10" r="3.5"/><circle cx="17" cy="10" r="3.5"/><path d="M10.5 9.7c.9-.8 2.1-.8 3 0M4 4.3c1.5-1 3.5-1 5 0M15 4.3c1.5-1 3.5-1 5 0M12 17.3c-1.4-2.3-5-1.9-7.5 1.2 3 2 6 1.7 7.5.2 1.5 1.5 4.5 1.8 7.5-.2-2.5-3.1-6.1-3.5-7.5-1.2z"/>',
+quiet:'<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9.5 9.3a2.5 2.5 0 1 1 3.8 2.1c-.9.6-1.3 1.1-1.3 2.1M12 16.8h.01"/>',
+told:'<rect x="5" y="3" width="14" height="18" rx="2.5"/><circle cx="9.3" cy="10" r="1.8"/><circle cx="14.7" cy="10" r="1.8"/><path d="M9.8 16.2h4.4"/>',
+hint:'<path d="M8.5 15.2C6.9 14.1 6 12.3 6 10a6 6 0 0 1 12 0c0 2.3-.9 4.1-2.5 5.2zM9.5 18.2h5M11 21h2M12 1.8h.01M3 4.5l1.2.8M21 4.5l-1.2.8"/>',
+easy:'<circle cx="6.5" cy="12" r="4"/><circle cx="17.5" cy="12" r="4"/>',
+medium:'<circle cx="8.5" cy="12" r="5.5"/><circle cx="15.5" cy="12" r="5.5"/>',
+hard:'<circle cx="10" cy="12" r="7.5"/><circle cx="14" cy="12" r="7.5"/>',
+deal:'<rect x="9.5" y="3.5" width="10" height="14" rx="2" transform="rotate(9 14.5 10.5)"/><path d="M6.3 6.2 4.6 6.6a2 2 0 0 0-1.5 2.4l2.3 9.8a2 2 0 0 0 2.4 1.5l3-.7M14.7 9v3"/>',
+hold:'<path d="M9.5 21.5V19l-3.2-3.4a1.5 1.5 0 0 1 2.2-2l1.5 1.4V8.5a1.5 1.5 0 0 1 3 0V13l3.6.8a2 2 0 0 1 1.5 2.3l-.9 5.4M7 10.5a5 5 0 1 1 9 0"/>',
+pass:'<rect x="7.5" y="3" width="9" height="18" rx="2"/><path d="M11 17.5h2M4.5 9 2 12l2.5 3M19.5 9l2.5 3-2.5 3"/>',
+caught:'<circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16l5 5M7.5 10.8l2.2 2.2 4-4.5"/>',
+play:'<path d="M5.500 4.800v14.400a1 1 0 0 0 1.500.900l12-7.200a1 1 0 0 0 0-1.800l-12-7.200a1 1 0 0 0-1.500.900z"/>',
+packs:'<path d="M12 3l9 4.800-9 4.800-9-4.800zM3.500 12.200 12 16.700l8.500-4.500M3.500 16.500 12 21l8.500-4.500"/>',
+set:'<path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/>',
+back:'<path d="M19 12H5M11.500 5.500 5 12l6.500 6.500"/>',
+next:'<path d="M9 5.500 15.500 12 9 18.500"/>',
+edit:'<path d="M4 20l1-4.500L15.800 4.700a2 2 0 0 1 2.800 0l.700.700a2 2 0 0 1 0 2.800L8.500 19zM13.800 6.700l3.500 3.500"/>',
+tick:'<path d="M4.500 12.500 10 18 19.500 7"/>',
+x:'<path d="M5 5l14 14M19 5 5 19"/>',
+crown:'<path d="M4 17.500 2.500 7l5.500 4L12 4.500l4 6.500 5.500-4L20 17.500zM4.500 21h15"/>',
+bin:'<path d="M4 6.500h16M9 6.500V4.500A1.500 1.500 0 0 1 10.500 3h3A1.500 1.500 0 0 1 15 4.500v2M6 6.500l1 13A1.500 1.500 0 0 0 8.500 21h7a1.500 1.500 0 0 0 1.500-1.500l1-13M10 11v5.500M14 11v5.500"/>',
+away:'<path d="M9 20V10.5a6 6 0 0 1 12 0V20l-3-2-3 2-3-2zM13 10.5h.01M17 10.5h.01M2 8h3.5M3 12h2.5M2 16h3.5"/>'};
+const ic=(k,s=20)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+document.querySelectorAll('[data-ic]').forEach(e=>e.insertAdjacentHTML('afterbegin',ic(e.dataset.ic,e.dataset.s||20)));
+
+// ---------- State ----------
+const KEY='imposter-v1',$=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n},uid=()=>Date.now().toString(36)+rnd(46656).toString(36);
+let S={players:[],next:0,mode:'quiet',count:1,off:[],packs:[],gone:[],used:[],recent:[],scores:{},played:0,tab:'play',diff:'medium',goal:0,last:false,past:false,size:40,tilt:'B',hands:{},round:null,view:'home',draft:null};
+let entered=false,fresh=false,undo=null,tt=0;
+let hideT=0,tickT=0,peek=false;
+let open=null,shown=false,hush=0,sample,col=null,dbase='',ctl=null,busy=false,note='',saveOK=true;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const addP=()=>{const u=new Set(S.players.map(p=>p.k%16));let k=0;while(u.has(k)&&k<15)k++;S.players.push({id:'p'+uid(),name:'',k})};
+const nm=p=>p.name.trim()||'Player '+(S.players.indexOf(p)+1),byId=id=>S.players.find(p=>p.id===id);
+const cap=()=>Math.min(3,Math.max(1,Math.floor((S.players.length-1)/2)));
+const cnt=()=>S.count==='r'?(cap()>1?'r':1):Math.min(S.count,cap());
+
+// A pack is a list of groups: {h: hint, f: block, c: [[word, near-twin], ...]}
+function parse(text,name){
+  const out=[],loose=[],seen=new Set;let f=0;
+  const items=(a,s)=>a.map(x=>x.split(/\s+\/\s+/).map(w=>w.trim()).filter(w=>w&&!s.has(w.toLowerCase())&&s.add(w.toLowerCase()))).filter(x=>x.length);
+  for(let l of String(text).split('\n')){
+    l=l.replace(/^\s*(?:[-*•]|\d+[.)])\s+/,'').trim();if(!l){f++;continue}
+    const m=l.match(/^([^:,]{1,40}):\s*(.*(?:,|\s\/\s).*)$/),c=m&&items(m[2].split(','),new Set);
+    if(c&&c.flat().length>1)out.push({h:m[1].trim(),f,c});else loose.push(...l.split(','));
+  }
+  const c=items(loose,seen);if(c.flat().length>1)out.push({h:name,f:0,c,l:1});
+  return out;
+}
+const nWords=g=>g.reduce((a,x)=>a+x.c.flat().length,0);
+const built=Object.entries(BUILT).map(([id,[name,text]])=>({id,name,g:parse(text,name)}));
+// S.packs holds your own packs, plus an edited copy of any built-in pack under that pack's id.
+const own=()=>S.packs.filter(p=>!BUILT[p.id]);
+function getP(id){
+  const o=S.packs.find(p=>p.id===id),b=built.find(b=>b.id===id);
+  if(!o)return b;
+  const g=parse(o.text,o.name);return{id,name:o.name,g:b?g:g.map(x=>({...x,f:0})),mine:!b,edited:!!b};
+}
+const every=()=>[...built,...own()].map(p=>getP(p.id));
+const live=()=>every().filter(p=>!S.off.includes(p.id)&&p.g.length);
+const ser=g=>g.map((x,i)=>(i&&x.f!==g[i-1].f?'\n':'')+(x.l?x.c.map(c=>c.join(' / ')).join('\n'):x.h+': '+x.c.map(c=>c.join(' / ')).join(', '))).join('\n');
+
+// ---------- Faces: flat shapes, bold outlines ----------
+const TILE=['var(--t0)','var(--t1)','var(--t2)','var(--t3)','var(--t4)'],HEX=['#EE6B55','#A9E2EC','#F3CF6B','#7C7AF0','#C9D3C7'];
+const wavy=(n,a,r)=>'M'+Array.from({length:120},(_,i)=>{const t=i/60*Math.PI,q=r+a*Math.cos(n*t);return(50+q*Math.sin(t)).toFixed(1)+' '+(52-q*Math.cos(t)).toFixed(1)}).join('L')+'Z';
+const BODY=['<circle cx="50" cy="52" r="39"/>',`<path d="${wavy(8,3.5,37)}"/>`,'<rect x="13" y="15" width="74" height="74" rx="22"/>','<path d="M12 90V51a38 38 0 0 1 76 0v39l-12.7-8-12.6 8L50 82l-12.7 8-12.6-8z"/>',`<path d="${wavy(4,5,37)}"/>`,'<path d="M50 11c25 0 37 27 37 46S71 91 50 91 13 76 13 57s12-46 37-46z"/>',`<path d="${wavy(5,4,37)}"/>`,'<rect x="8" y="21" width="84" height="66" rx="33"/>','<path d="M50 11c5 0 9 3 11 7l28 54c4 9-1 17-11 17H22c-10 0-15-8-11-17l28-54c2-4 6-7 11-7z"/>','<path d="M50 11l33 19a6 6 0 0 1 3 5v34a6 6 0 0 1-3 5L50 93 17 74a6 6 0 0 1-3-5V35a6 6 0 0 1 3-5z"/>',`<path d="${wavy(6,4,37)}"/>`,'<path d="M16 36 17 10l19 11a42 42 0 0 1 28 0l19-11 1 26a39 37 0 1 1-68 0z"/>'];
+const eyeW=(x,y,r,px,py,pr)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke-width="3.5"/><circle cx="${px}" cy="${py}" r="${pr}" stroke="none"/>`,ln=d=>`<path fill="none" d="${d}"/>`,dots='<circle cx="37" cy="46" r="4"/><circle cx="63" cy="46" r="4"/>',star=x=>`<path fill="#fff" stroke-width="3.5" d="M${x} 33l3.700 7.900 8.600 1-6.400 5.900 1.700 8.500-7.600-4.200-7.600 4.200 1.700-8.500-6.400-5.900 8.600-1z"/>`,tong='<path fill="#EE6B55" stroke="none" d="M40 73q10-7 20 0-4 5-10 5t-10-5z"/>';
+// Sixteen players: [body, fill (-1 is white), expression]
+const FACE=[
+[0,2,ln('M29 48q8-10 16 0M55 48q8-10 16 0')+'<path d="M33 60h34q-2 19-17 19T33 60z"/>'+tong],
+[1,-1,eyeW(36,46,10,41,48,4.5)+eyeW(64,46,10,69,48,4.5)+ln('M25 40h22M53 40h22M41 69h18')],
+[2,4,'<path d="M31 47h13a6.500 6.500 0 0 1-13 0zM57 47h13a6.500 6.500 0 0 1-13 0z"/>'+ln('M55 33q8-6 17-1M39 68q14 6 23-5')],
+[3,-1,eyeW(36,46,11,36,46,3.5)+eyeW(64,46,11,64,46,3.5)+'<ellipse cx="50" cy="69" rx="5" ry="7"/>'+ln('M29 28q6-4 12-3M59 25q6-1 12 3')],
+[4,1,'<circle cx="37" cy="45" r="4"/>'+ln('M55 47q8-8 16 0M35 61q15 11 30 0')+'<path fill="#EE6B55" stroke-width="3.5" d="M49 66.500V73a6.500 6.500 0 0 0 13 0v-9.800z"/>'],
+[5,-1,eyeW(37,47,9,33,47,4)+eyeW(63,47,9,59,47,4)+ln('M35 70q5-7 10 0t10 0 10 0')+'<path fill="#A9E2EC" stroke-width="3.5" d="M82 18c5 7 6 9 6 12a6 6 0 0 1-12 0c0-3 1-5 6-12z"/>'],
+[6,3,'<circle cx="37" cy="50" r="4"/><circle cx="63" cy="50" r="4"/>'+ln('M27 36l16 7M73 36l-16 7M38 73q12-11 24 0')],
+[7,1,ln('M27 50q8 7 16 0M57 50q8 7 16 0')+'<ellipse cx="50" cy="67" rx="5" ry="4"/>'],
+[8,2,'<circle cx="40" cy="51" r="3.500"/><circle cx="60" cy="51" r="3.500"/><g fill="#EE6B55" stroke="none"><ellipse cx="29" cy="64" rx="6" ry="4.500"/><ellipse cx="71" cy="64" rx="6" ry="4.500"/></g>'+ln('M42 65q8 7 16 0')],
+[9,4,star(35)+star(65)+'<path d="M36 64h28q-2 15-14 15T36 64z"/>'],
+[10,-1,'<path d="M24 38h24v7a11 11 0 0 1-22 0zM52 38h24l-2 7a11 11 0 0 1-22 0z"/>'+ln('M20 38h60M41 69q12 4 20-5')],
+[11,0,dots+ln('M42 62q4 7 8 0 4 7 8 0M13 58l13 3M13 69l13-1M87 58l-13 3M87 69l-13-1')],
+[0,3,dots+'<rect x="31" y="59" width="38" height="16" rx="7" fill="#fff" stroke-width="3.500"/><path fill="none" stroke-width="3" d="M32 67h36M43.500 60v14M56.500 60v14"/>'],
+[2,2,eyeW(50,43,16,50,43,7)+ln('M35 71q15 10 30 0')],
+[1,1,ln('M29 39l13 7-13 7M71 39l-13 7 13 7')+'<path d="M32 60h36q-2 20-18 20T32 60z"/>'+tong],
+[3,4,ln('M31 40l11 11M42 40L31 51M58 40l11 11M69 40L58 51M35 70q5-7 10 0t10 0 10 0')]];
+const DISG='<g stroke-width="4"><circle cx="34" cy="45" r="13" fill="#fff"/><circle cx="66" cy="45" r="13" fill="#fff"/><path fill="none" d="M47 43q3-3 6 0M22 27q10-7 20-1M58 26q10-6 20 1"/></g><circle cx="37" cy="46" r="4"/><circle cx="69" cy="46" r="4"/><path fill="#F8C9BD" stroke-width="3.5" d="M50 47c-6 8-9 15 0 15s6-7 0-15z"/><path d="M50 64c-5-5-15-3-22 6 8 4 17 4 22-1 5 5 14 5 22 1-7-9-17-11-22-6z"/>';
+const PAL=[...HEX,'#fff','#ED6279','#78DDA0','#F8C9BD','#CCCBF9'],PNAME=['Coral','Aqua','Yellow','Periwinkle','Sage','White','Pink','Mint','Blush','Lilac'];
+const face=(k,dis,t,fill)=>{const [b,f,x]=FACE[k%16];return `<svg viewBox="0 0 100 100" aria-hidden="true" stroke="#1C1C1C" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="#1C1C1C"><g fill="${fill||(f<0||f===t?'#fff':HEX[f])}">${BODY[b]}</g>${dis?DISG:x}</svg>`};
+// Colors a player hasn't picked follow their seat, so neighbours never match.
+const bgI=p=>PAL[p.b]?p.b:S.players.indexOf(p)%5,bg=p=>PAL[bgI(p)];
+const fcI=p=>{if(PAL[p.c])return p.c;const f=FACE[p.k%16][1];return f<0||f===bgI(p)?5:f};
+const pf=(p,dis)=>face(p.k,dis,0,PAL[fcI(p)]);
+const colour=bg;
+
+// ---------- Home ----------
+$('#crowd').innerHTML=[1,9,5,3,6].map((k,i)=>face(k,i===2,0)).join('');
+function drawPlayers(){
+  const n=S.players.length;$('#num').textContent=n;$('#less').disabled=n<=3;$('#more').disabled=n>=16;
+  $('#players').innerHTML=S.players.map((p,i)=>`<div class="pl" style="background:${bg(p)}"><button class="fb" data-a="me" data-v="${p.id}" aria-label="Change ${esc(nm(p))}'s face and colors">${pf(p)}<i>${ic('edit',13)}</i></button><input data-p="${p.id}" id="n-${p.id}" value="${esc(p.name)}" placeholder="Player ${i+1}" aria-label="Name of player ${i+1}" maxlength="18" autocomplete="off" autocapitalize="words" enterkeyhint="next">${n>3?`<button class="dx" data-a="drop" data-v="${p.id}" aria-label="Remove ${esc(nm(p))}">${ic('x',16).replace('class="ic"','style="width:16px;margin:auto"')}</button>`:''}</div>`).join('');
+  drawDup();
+}
+function drawDup(){
+  const m={};for(const p of S.players){const n=p.name.trim().toLowerCase();if(n)(m[n]??=[]).push(p.name.trim())}
+  const d=Object.values(m).filter(a=>a.length>1);
+  document.querySelectorAll('.dup').forEach(e=>{e.hidden=!d.length;e.textContent=d.map(a=>`${a.length===2?'Two':a.length} players are named ${a[0]}.`).join(' ')+(d.length?' Add an initial so nobody opens the wrong card.':'')});
+}
+function drawSum(){
+  const n=live().length,c=cnt(),m=MODES.find(m=>m[0]===S.mode)[1].replace('Similar word, ','').replace('No word, j','J'),b=$('#sum');
+  b.dataset.v=n?'set':'packs';
+  b.innerHTML=n?`${m[0].toUpperCase()+m.slice(1)}${S.mode==='hint'?'':', '+S.diff+' words'}, ${c==='r'?'random imposters':c>1?c+' imposters':'1 imposter'} <u>Change</u>`:'Turn on at least one word pack <u>Open packs</u>';
+}
+function drawTab(){
+  for(const t of ['play','packs','set'])$('#t-'+t).hidden=S.tab!==t;
+  document.querySelectorAll('.tabs button').forEach(b=>b.dataset.v===S.tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  $('#go').hidden=S.tab!=='play';
+}
+function drawGame(){
+  $('#modes').innerHTML=MODES.map(([v,a,b])=>`<button class="opt" role="radio" aria-checked="${S.mode===v}" data-a="mode" data-v="${v}"><i></i><span><b>${a}</b><span>${b}</span></span>${ic(v,26)}</button>`).join('');
+  $('#dbox').hidden=S.mode==='hint';
+  $('#diffs').innerHTML=DIFF.map(([v,t])=>`<button role="radio" aria-checked="${S.diff===v}" data-a="diff" data-v="${v}">${ic(v)}${t}</button>`).join('');$('#dnote').textContent=DIFF.find(d=>d[0]===S.diff)[2];
+  const c=cnt(),m=cap();
+  $('#counts').innerHTML=[1,2,3,'r'].map(v=>`<button role="radio" aria-checked="${c===v}" data-a="count" data-v="${v}" ${v==='r'?(m<2?'disabled':''):(v>m?'disabled':'')}>${v==='r'?'Random':v}</button>`).join('');
+  $('#cnote').textContent=c==='r'?`The game picks 1 to ${m} and keeps it secret until the reveal.`:m<2?'You need 5 players for two imposters.':m<3?'You need 7 players for three imposters.':'';
+  drawSum();
+}
+function drawPacks(){
+  const on=id=>!S.off.includes(id);
+  const row=p=>`<div class="row"><button class="pko" data-a="look" data-v="${p.id}" aria-label="Open ${esc(p.name)}">${ic(BUILT[p.id]?p.id:'packs',24)}<span><b>${esc(p.name)}</b><span class="soft">${nWords(p.g)} words${p.edited?', edited':''}</span></span>${ic('next')}</button><button class="tog" role="switch" aria-checked="${on(p.id)}" aria-label="Use ${esc(p.name)}" data-a="pack" data-v="${p.id}"><i></i></button></div>`;
+  const A0=every(),mine=A0.filter(p=>p.mine);
+  $('#packs').innerHTML=A0.filter(p=>!p.mine).map(row).join('');
+  $('#allbtn').textContent=A0.every(p=>on(p.id))?'Turn all off':'Turn all on';
+  $('#mine').innerHTML=mine.length?`<p class="sub">Your packs</p><div class="mine">${mine.map(row).join('')}</div>${saveOK?'':'<p class="soft" style="margin-top:8px">Saved on this device only for now.</p>'}`:'';
+  const ok=live().length>0;$('#deal').disabled=!ok;drawSum();
+}
+const imps=()=>S.round.imp.map(byId).filter(Boolean),nabbed=()=>imps().filter(p=>S.round.res[p.id]==='caught');
+const gain=p=>{const r=S.round;if(!r||!r.res)return 0;if(r.imp.includes(p.id))return r.res[p.id]==='away'?2:r.last&&r.guess?.[p.id]==='yes'?1:0;return Object.values(r.res).filter(v=>v==='caught').length};
+const won=()=>S.goal>0&&!S.past&&Math.max(...S.players.map(p=>(S.scores[p.id]||0)+gain(p)))>=S.goal;
+const table=()=>{const a=S.players.map(p=>({p,g:gain(p),t:(S.scores[p.id]||0)+gain(p)})).sort((a,b)=>b.t-a.t),top=a[0].t;
+  return a.map(({p,g,t})=>`<li>${pf(p)}<span>${esc(nm(p))}</span>${g?`<em>+${g} this round</em>`:''}${t&&t===top?`<i class="crown" role="img" aria-label="In the lead">${ic('crown')}</i>`:''}<b data-f="${t-g}">${t}</b></li>`).join('')};
+// Points count up from the old total.
+function countUp(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const t0=performance.now(),L=[...document.querySelectorAll('#stage .score b')].map(e=>[e,+e.dataset.f,+e.textContent]).filter(([,a,b])=>a!==b);
+  const f=n=>{const q=Math.max(0,Math.min(1,(n-t0)/700)),k=1-(1-q)**3;for(const [e,a,b] of L)e.textContent=Math.round(a+(b-a)*k);if(q<1)requestAnimationFrame(f)};
+  if(L.length){for(const [e] of L)e.classList.add('hop');requestAnimationFrame(f)}
+}
+function drawStyle(){
+  const seg=(el,a,list,cur)=>{$(el).innerHTML=list.map(([v,t])=>`<button role="radio" aria-checked="${v===cur}" data-a="${a}" data-v="${v}">${t}</button>`).join('')};
+  seg('#sizes','size',SIZES.map(n=>[n,n]),S.size);seg('#tilts','tilt',TILT,S.tilt);
+  const [n,t]=STYLE[S.tilt+S.size];$('#yname').textContent=n+' ('+S.tilt+(SIZES.indexOf(S.size)+1)+')';$('#ytext').textContent=t;
+}
+function drawExtras(){
+  $('#goals').innerHTML=[[0,'Off'],[5,5],[10,10],[15,15]].map(([v,t])=>`<button role="radio" aria-checked="${S.goal===v}" data-a="goal" data-v="${v}">${t}</button>`).join('');
+  $('#gnote').textContent=S.goal?`First to ${S.goal} points wins, and you get a winner screen.`:'Keep playing for as long as you want.';
+  $('#lastt').setAttribute('aria-checked',S.last);
+}
+function drawScores(){$('#goalt').textContent=S.goal?'First to '+S.goal:'';$('#scores').hidden=!S.played;$('#slist').innerHTML=table()}
+function home(){drawPlayers();drawGame();drawPacks();drawStyle();drawExtras();drawScores();drawTab()}
+
+// ---------- Rounds ----------
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const isHard=()=>S.diff==='hard'&&S.mode!=='hint';
+// What a pack can deal. Hard needs near-twins; a pack without any falls back to two words from one group.
+const usable=p=>{if(isHard()){const g=p.g.map(g=>({g,c:g.c.filter(c=>c.length>1)})).filter(x=>x.c.length);if(g.length)return g}return p.g.map(g=>({g,c:g.c}))};
+const nItems=p=>usable(p).reduce((a,x)=>a+x.c.length,0);
+// The part of a pack that is in play. When it runs out, a new set is drawn from the words not used yet.
+function hand(p){
+  const used=new Set(S.used),free=c=>!c.some(w=>used.has(w)),d=isHard(),h=S.hands[p.id],U=usable(p);
+  const cut=ids=>{const k=new Set(ids);return U.map(x=>({g:x.g,c:x.c.filter(c=>k.has(c[0]))})).filter(x=>x.c.length)};
+  if(h&&h.c===S.size&&h.d===d){const x=cut(h.w);if(x.some(x=>x.c.some(free)))return x}
+  let src=U.map(x=>x.c.filter(free)).filter(c=>c.length);
+  if(!src.length){const all=new Set(p.g.flatMap(g=>g.c.flat()));S.used=S.used.filter(w=>!all.has(w));src=U.map(x=>x.c)}
+  const out=[];for(const c of mix(src)){const left=S.size-out.length;if(left<1)break;out.push(...mix(c).slice(0,left))}
+  S.hands[p.id]={c:S.size,d,w:out.map(c=>c[0])};return cut(out.map(c=>c[0]));
+}
+const one=a=>a[rnd(a.length)];
+function deal(){
+  const packs=live();if(!packs.length)return;
+  const pow=TILT.find(t=>t[0]===S.tilt)[2],wt=packs.map(p=>Math.min(S.size,nItems(p))**pow);
+  let roll=rnd(1e6)/1e6*wt.reduce((a,b)=>a+b,0),n0=0;while(n0<packs.length-1&&(roll-=wt[n0])>=0)n0++;
+  const pk=packs[n0],H=hand(pk),used=new Set(S.used),free=c=>!c.some(w=>used.has(w)),key=g=>pk.id+'|'+g.h;
+  const all=H.flatMap(x=>x.c.filter(free).map(c=>({c,g:x.g,near:x.c}))),fresh=all.filter(x=>!S.recent.includes(key(x.g))||x.g.c.length>8);
+  const x=one(fresh.length?fresh:all),real=one(x.c),not=a=>a.map(c=>c.filter(w=>w!==real)).filter(c=>c.length);
+  // Nearest match for the chosen difficulty first, then the closest fallback the pack can offer.
+  const twin=not([x.c]),same=not(x.near.filter(c=>c!==x.c&&free(c))),same2=not(x.g.c.filter(c=>c!==x.c));
+  const kin=pk.g.filter(g=>g!==x.g&&g.f===x.g.f),far=not(kin.flatMap(g=>g.c.filter(free))),far2=not(kin.flatMap(g=>g.c)),med=[same,same2,twin,far2];
+  const fc=one((S.diff==='hard'?[twin,...med]:S.diff==='easy'?[far,far2,...med]:med).find(a=>a.length)),fake=one(fc);
+  const c=cnt(),n=c==='r'?1+rnd(cap()):c,ids=S.players.map(p=>p.id),imp=[];
+  while(imp.length<n){const i=ids[rnd(ids.length)];if(!imp.includes(i))imp.push(i)}
+  S.used=[...new Set([...S.used,...x.c,...(S.mode==='hint'?[]:fc)])].slice(-3000);S.recent=[...S.recent,key(x.g)].slice(-15);
+  // With only a hint, going first is brutal, so an imposter is half as likely to start. Never zero, or starting would prove innocence.
+  const start=S.mode==='hint'?ids.flatMap(i=>imp.includes(i)?[i]:[i,i]):ids;
+  S.round={pack:{id:pk.id,name:pk.name},real,fake,diff:S.diff,hint:x.g.h,mode:S.mode,imp,secret:c==='r'?cap():0,first:one(start),seen:[],res:{},guess:{},last:S.last,open:false};
+  go('deal');
+}
+function commit(){const r=S.round;if(r&&Object.keys(r.res).length){for(const p of S.players){const g=gain(p);if(g)S.scores[p.id]=(S.scores[p.id]||0)+g}S.played++}S.round=null}
+
+const head=(t,act,label)=>`<header class="sh"><button class="rb" data-a="${act}" aria-label="${label}">${ic('back')}</button><h2 tabindex="-1">${t}</h2></header>`;
+// Everyone's word comes from the same pack, so naming it never points at the imposter.
+const packTag=()=>{const k=S.round.pack;return k?`<p class="pk">${ic(BUILT[k.id]?k.id:'packs',18)}<span>${esc(k.name)}</span></p>`:''};
+const judged=()=>imps().every(p=>S.round.res[p.id]);
+const settled=()=>{const r=S.round;return judged()&&(!r.last||!nabbed().length||(r.open&&nabbed().every(p=>r.guess?.[p.id])))};
+const burst=()=>'<div class="burst" aria-hidden="true">'+Array.from({length:22},(_,i)=>{const a=(i/22+rnd(100)/2600)*Math.PI*2,d=130+rnd(130);return `<svg viewBox="0 0 100 100" style="--x:${Math.round(Math.cos(a)*d)}px;--y:${Math.round(Math.sin(a)*d*.9)}px;--r:${rnd(500)-250}deg;--s:${18+rnd(22)}px" fill="${i%6===5?'#fff':HEX[i%5]}" stroke="#1C1C1C" stroke-width="8" stroke-linejoin="round">${BODY[[0,1,2,8,6,9][i%6]]}</svg>`}).join('')+'</div>';
+
+const V={
+deal(){const r=S.round,left=S.players.length-r.seen.length;
+  return `${head('Pass the phone','end','End this round')}<p class="soft" style="margin-top:12px;font-size:16px">${ic('pass')} ${left?`Tap your own name. ${left} left.`:'Everyone has looked. Tap your name to check again.'}</p>
+  <div class="deal ${S.players.length>8?'many':''}">${S.players.map((p,i)=>{const s=r.seen.includes(p.id);return `<button class="card ${s?'seen':''}" style="--i:${i};background:${bg(p)}" data-a="open" data-v="${p.id}">${pf(p)}<strong style="font-size:${Math.min(S.players.length>8?21:26,Math.floor((S.players.length>8?170:270)/Math.max(...nm(p).split(' ').map(x=>x.length))))}px">${esc(nm(p))}</strong>${s?'<small>Seen</small>':''}</button>`}).join('')}</div>
+  ${left?'':'<button class="btn" data-a="talk">Back to the round</button>'}<p style="text-align:center"><button class="link" data-a="redeal">Someone doesn't know their word? Get new words</button></p>`},
+talk(){const r=S.round,p=byId(r.first)||S.players[0];
+  return `${head('Start talking','end','End this round')}<div class="big" style="background:${colour(p)}">${pf(p)}<h2>${esc(nm(p))} goes first</h2>${packTag()}<p>Give one clue about your word, then go around the circle.</p></div>
+  <p class="soft" style="text-align:center;margin-bottom:20px;font-size:16px">${r.secret?`There could be 1 to ${r.secret} imposters.`:r.imp.length===1?'There is 1 imposter.':`There are ${r.imp.length} imposters.`} Vote out loud, then reveal.</p>
+  <div class="stack"><button class="btn" data-a="reveal" data-sure="Everyone voted? Tap again">Reveal the imposter</button><button class="btn two" data-a="again">Someone forgot their word</button></div><p style="text-align:center;margin-top:8px"><button class="link" data-a="redeal">Someone doesn't know their word? Get new words</button></p>`},
+reveal(){const r=S.round,im=imps(),names=im.map(p=>esc(nm(p))),join=a=>a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+' and '+a.at(-1);
+  const list=join(names),cs=nabbed(),see=!r.last||r.open||(judged()&&!cs.length),done=settled();
+  const pick=(a,p,opts,cur,label)=>`<div class="vote">${im.length>1?`<b>${esc(nm(p))}</b>`:''}<div class="seg" role="group" aria-label="${label}">${opts.map(([v,t,i])=>`<button data-a="${a}" data-v="${v}" data-p="${p.id}" aria-pressed="${cur===v}">${ic(i)}${t}</button>`).join('')}</div></div>`;
+  return `${head('The reveal','leave','Back to setup')}
+  <div class="stage ${fresh?'fresh':''}"><div class="big" style="background:${colour(im[0])};width:100%"><div class="imps">${im.map(p=>pf(p,1)).join('')}</div><h2>${list}</h2><p>${im.length>1?'were the imposters':'was the imposter'}</p>${packTag()}</div>${fresh?`<div class="hush" aria-hidden="true">${ic('imposter',88)}${im.length>1?'The imposters are…':'The imposter is…'}</div>${burst()}`:''}</div>
+  ${see?`<div class="words"><div><p>Everyone's word</p><strong>${esc(r.real)}</strong></div><div><p>${r.mode==='hint'?'Imposter\'s hint':'Imposter\'s word'}</p><strong>${esc(r.mode==='hint'?r.hint:r.fake)}</strong></div></div>`:'<p class="soft" style="text-align:center">Keep your words secret for now. The imposter might get a last chance.</p>'}
+  <section style="margin-top:24px"><h2 style="margin-bottom:12px">${im.length>1?'Were they caught?':'Caught or got away?'}</h2>${im.map(p=>pick('res',p,[['caught','Caught','caught'],['away','Got away','away']],r.res[p.id],`Was ${esc(nm(p))} caught?`)).join('')}
+  ${r.last&&judged()&&cs.length?`<div class="chance"><h3 style="font-size:26px">Last chance</h3>${r.open?`<p>Did ${cs.length>1?'they':esc(nm(cs[0]))} guess everyone's word?</p>`:`<p>${join(cs.map(p=>esc(nm(p))))}, say what you think everyone else's word was. Then check.</p><button class="btn" data-a="openw">Show the words</button>`}</div>${r.open?cs.map(p=>pick('guess',p,[['yes','Guessed it','tick'],['no','Missed it','x']],r.guess?.[p.id],`Did ${esc(nm(p))} guess the word?`)).join(''):''}`:''}
+  <p class="soft" style="margin-bottom:16px">Caught: everyone who isn't an imposter gets 1 point. Got away: that imposter gets 2.${r.last?' A caught imposter who guesses the word gets 1.':''}</p>
+  ${done?`<button class="btn" data-a="next">${won()?ic('crown')+'See who won':ic('deal')+'Next round'}</button><ol class="score" style="margin:20px 0">${table()}</ol>${won()?'':'<button class="btn two" data-a="setup">Change setup</button>'}`:''}</section>
+  <p style="text-align:center;margin-top:12px"><button class="link" data-a="skip">Something went wrong? Skip this round</button></p>`},
+win(){const top=Math.max(...S.players.map(p=>S.scores[p.id]||0)),w=S.players.filter(p=>(S.scores[p.id]||0)===top),n=w.map(p=>esc(nm(p)));
+  return `${head('Game over','more','Back to setup')}
+  <div class="stage ${fresh?'fresh now':''}"><div class="big" style="background:${bg(w[0])};width:100%">${ic('crown',64)}<div class="imps">${w.map(p=>pf(p)).join('')}</div><h2>${n.length<3?n.join(' and '):n.slice(0,-1).join(', ')+' and '+n.at(-1)}</h2><p>${w.length>1?'tie for the win':'wins the game'} with ${top} points</p></div>${fresh?burst():''}</div>
+  <ol class="score" style="margin:8px 0 20px">${table()}</ol>
+  <div class="stack"><button class="btn" data-a="newgame">${ic('deal')}New game</button><button class="btn two" data-a="keepon">Keep playing with these scores</button></div>`},
+me(){const p=byId(S.me),sw=(a,cur,label)=>`<div class="sw" role="radiogroup" aria-label="${label}">${PAL.map((c,i)=>`<button role="radio" aria-checked="${cur===i}" aria-label="${PNAME[i]}" data-a="${a}" data-v="${i}" style="background:${c}">${cur===i?ic('tick',22):''}</button>`).join('')}</div>`;
+  return `${head('Player look','home','Back to players')}
+  <div class="me" style="background:${bg(p)}">${pf(p)}<input data-p="${p.id}" value="${esc(p.name)}" placeholder="${esc(nm({...p,name:''})).replace('Player 0','Player '+(S.players.indexOf(p)+1))}" aria-label="Name" maxlength="18" autocomplete="off" autocapitalize="words" enterkeyhint="done"></div>
+  <p class="warn dup" role="status" hidden></p>
+  <p class="sub">Face</p><div class="faces" role="radiogroup" aria-label="Face">${FACE.map((_,k)=>`<button role="radio" aria-checked="${p.k%16===k}" aria-label="Face ${k+1}" data-a="face" data-v="${k}">${face(k,0,0,PAL[fcI(p)])}</button>`).join('')}</div>
+  <p class="sub">Face color</p>${sw('fcol',fcI(p),'Face color')}
+  <p class="sub">Background</p>${sw('bcol',bgI(p),'Background color')}
+  <button class="btn" data-a="home" style="margin-top:28px">Done</button>`},
+pack(){const p=getP(S.pid);
+  return `${head(esc(p.name),'home','Back to packs')}
+  <p class="soft" style="margin-top:10px">${nWords(p.g)} words. Tap one to change or remove it. Words joined by a slash are near-twins, which is what Hard uses.</p>
+  ${p.g.map((g,i)=>`<div class="wg"><header><h3>${esc(g.h)}</h3><button data-a="group" data-v="${i}" aria-label="Edit the ${esc(g.h)} group">${ic('edit')}</button></header><div class="ws">${g.c.map((c,j)=>`<span class="tw">${c.map((w,k)=>`<button data-a="word" data-v="${i}.${j}.${k}">${esc(w)}</button>`).join('')}</span>`).join('')}<button class="add" data-a="addw" data-v="${i}" aria-label="Add a word to ${esc(g.h)}">+ Add</button></div></div>`).join('')}
+  <div class="stack" style="margin-top:20px"><button class="btn two" data-a="addg">Add a group</button>${p.mine?`<button class="btn bare" data-a="edit" data-v="${p.id}">Rename, edit as a list or delete</button>`:p.edited?'<button class="btn bare" data-a="orig">Reset to the original words</button>':''}</div>`},
+list(){const d=S.draft;
+  return `${head(d.id?'Edit pack':'Type a list','back','Back to packs')}<div class="stack f" style="gap:16px;margin-top:20px"><div><label for="d-name">Pack name</label><input id="d-name" maxlength="40" value="${esc(d.name)}" placeholder="Our friend group" autocomplete="off"></div>
+  <div><label for="d-text">Words</label><textarea id="d-text" placeholder="Maya&#10;Jordan&#10;Coach Dan&#10;Mr. Lee" autocapitalize="words">${esc(d.text)}</textarea><p class="soft" id="d-count"></p><p class="soft">One per line or split by commas. To keep similar words together, start a line with a hint, like <b>Dessert: Brownie, Donut, Cookie</b>.</p><p class="soft">For Hard, join near-twins with a slash, like <b>Latte / Espresso</b>.</p></div>
+  <p class="err" id="d-err" role="alert"></p><button class="btn" data-a="savelist">Save pack</button>${d.id?'<button class="btn bare" data-a="del">Delete pack</button>':''}</div>`},
+ai(){const d=S.draft,p=d.made&&S.packs.find(x=>x.id===d.made);
+  if(p){const g=parse(p.text,p.name);return `${head(esc(p.name)+' is ready','back','Back to packs')}<p style="margin:10px 0 24px">${nWords(g)} words in ${g.length} groups, saved and switched on. They're hidden here so you can still play.</p><div class="stack"><button class="btn" data-a="back">Done</button><button class="btn two" data-a="ai">Make another</button><button class="btn bare" data-a="look" data-v="${p.id}">Show me the words</button></div>`}
+  return `${head('Ask Claude','back','Back to packs')}<div class="stack f" style="gap:16px;margin-top:20px"><div><label for="d-topic">What should the words be about?</label><input id="d-topic" maxlength="200" value="${esc(d.topic||'')}" placeholder="Marvel characters, things in a gym" autocomplete="off" ${busy?'disabled':''}></div>
+  <p class="${note?'err':'soft'}" role="status">${esc(note||(busy?'Claude is picking words. This can take a little while.':sample===undefined?'Connecting to Claude…':sample?'':'Claude isn\'t available here. Open this page in the Claude app while signed in, or type a list instead.'))}</p>
+  <button class="btn" data-a="make" ${busy||!sample?'disabled':''}>${busy?'Making the pack…':'Make the pack'}</button>${busy?'<button class="btn two" data-a="back">Stop</button>':''}</div>`}
+};
+// Before something is lost for good: say what goes. For anything reversible: a toast with Undo.
+function ask(title,body,ok,fn,icon='bin'){
+  const d=$('#ask');d.innerHTML=`<div class="sq">${ic(icon,24)}</div><h3 id="ask-t" style="font-size:28px">${title}</h3><p id="ask-b">${body}</p><div class="stack"><button class="btn ${icon==='deal'?'':'bad'}" id="ask-ok">${ok}</button><button class="btn two" id="ask-no" autofocus>Cancel</button></div>`;
+  $('#ask-ok').onclick=()=>{d.close();fn()};$('#ask-no').onclick=()=>d.close();d.showModal();
+}
+function form(title,inner,ok,fn,extra='',fx){
+  const d=$('#ask');d.innerHTML=`<h3 id="ask-t" style="font-size:28px;margin-bottom:16px">${title}</h3><form class="f stack" id="ask-b" style="gap:16px">${inner}<p class="err" id="f-err" role="alert" style="margin:0"></p><button class="btn">${ok}</button>${extra?`<button type="button" class="btn two" id="f-x">${extra}</button>`:''}<button type="button" class="btn bare" id="ask-no">Cancel</button></form>`;
+  $('#ask-b').onsubmit=e=>{e.preventDefault();const er=fn();if(er)$('#f-err').textContent=er;else d.close()};
+  $('#ask-no').onclick=()=>d.close();if(extra)$('#f-x').onclick=()=>{d.close();fx()};d.showModal();
+}
+// Pack editing: change a copy, save it, offer Undo.
+const tidy=s=>s.replace(/[,\n]+/g,' ').replace(/\s+\/\s+/g,'/').replace(/\s+/g,' ').trim().slice(0,40);
+const inPack=(g,w)=>g.some(x=>x.c.flat().some(y=>y.toLowerCase()===w.toLowerCase()));
+const redraw=()=>{const y=scrollY;render();scrollTo(0,y)};
+function unedit(id){S.packs=S.packs.filter(p=>p.id!==id);S.gone.push(id);delete S.hands[id];save();push()}
+function change(fn,msg){
+  const p=getP(S.pid),id=p.id,g=structuredClone(p.g),o=S.packs.find(x=>x.id===id),was=o&&{name:o.name,text:o.text};fn(g);
+  put(p.name,ser(g),id);redraw();
+  if(msg)toast(msg,()=>{if(was)put(was.name,was.text,id);else unedit(id);if(S.view==='pack')redraw();else if(S.view==='home')drawPacks()});
+}
+function toast(text,back){
+  clearTimeout(tt);undo=back;const t=$('#toast');t.innerHTML=`<span>${esc(text)}</span>${back?'<button data-a="undo">Undo</button>':''}<button data-a="hidetoast" aria-label="Close">${ic('x',18)}</button>`;
+  t.hidden=false;t.style.bottom=(S.view==='home'?$('.dock').offsetHeight+4:16)+'px';tt=setTimeout(A.hidetoast,8000);
+}
+function render(){
+  const h=S.view==='home';$('#home').hidden=!h;$('#stage').hidden=h;
+  if(h){$('#stage').innerHTML='';home()}else{$('#stage').innerHTML=V[S.view]();if(S.view==='list')tally();if(S.view==='me')drawDup();$('#stage').classList.toggle('enter',entered&&!fresh)}
+  entered=fresh=false;
+}
+const calm=()=>{clearTimeout(hideT);clearInterval(tickT)};
+function go(v){calm();peek=false;S.view=v;open=null;$('#over').innerHTML='';save();A.hidetoast();entered=true;render();scrollTo(0,0);if(v!=='home')$('#stage h2[tabindex]')?.focus({preventScroll:true})}
+function tally(){const g=parse($('#d-text').value,'x'),n=nWords(g),loose=g.find(x=>x.h==='x');$('#d-count').textContent=!n?'Add at least two words.':g.length>1?`${n} words in ${g.length} groups.`:`${n} words. ${loose?'Any two can be drawn together.':'All in one group.'}`}
+
+// The secret card looks the same for everyone, so a glance from across the room gives nothing away.
+function secret(){
+  const p=byId(open),r=S.round;if(!p||!r){$('#over').innerHTML='';return}
+  const im=r.imp.includes(p.id),hint=im&&r.mode==='hint',w=hint?r.hint:im?r.fake:r.real,W=Math.min(innerWidth,520)-48,len=Math.max(...w.split(/[\s]/).map(x=>x.length)),size=Math.max(30,Math.min(76,Math.floor(W/(len*.52))));
+  const line=r.mode==='quiet'?'You could be the imposter. Listen for clues that don\'t fit your word.':!im?'You\'re not the imposter. Find out who is.':hint?'You\'re the imposter. This is only a hint, so bluff.':'You\'re the imposter. Everyone else has a similar word.';
+  $('#over').innerHTML=`<div class="secret ${shown?'shown':''}" role="dialog" aria-modal="true" aria-label="${esc(nm(p))}'s card" style="background:${colour(p)}">${shown?
+  `<div><div class="mid" style="position:relative"><p>${hint?'Your hint':'Your word'}</p><p class="word" tabindex="-1" style="font-size:${size}px;max-width:100%">${esc(w)}</p>${packTag()}<p>${line}</p><div class="fresh now" style="position:absolute;inset:0;pointer-events:none">${burst()}</div></div><div class="stack"><p>Hides in <b id="left">8</b></p><div class="cd"><i></i></div><button class="btn" data-a="hide">${ic('pass')}Hide and pass it on</button><button class="btn bare" data-a="redeal">I don't know this word</button></div></div>`:
+  `<div class="hb"><div class="mid"><div class="orb" data-hold>${pf(p)}<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="tr" cx="50" cy="50" r="46"/><circle class="go" cx="50" cy="50" r="46" pathLength="1"/></svg></div><h2 tabindex="-1">${esc(nm(p))}</h2><p>${peek?'Hidden again. Need another look?':r.seen.includes(p.id)?'This card was already opened once.':'Make sure nobody else can see the screen.'}</p></div><div class="stack"><button class="btn holdb" data-hold>${ic('hold')}Hold to see your word</button>${peek?`<button class="btn two" data-a="hide">${ic('pass')}Pass it on</button>`:'<button class="btn bare" data-a="close">That\'s not me</button>'}</div></div>`}</div>`;
+  hush=Date.now()+350;$('#over [tabindex]')?.focus({preventScroll:true});
+}
+// A word stays up for 8 seconds, then covers itself.
+function cover(){calm();shown=false;secret()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&open&&shown)cover()});
+
+// ---------- Your packs: kept in your account, mirrored on this device ----------
+async function push(){
+  if(!col)return;
+  try{
+    for(const id of [...S.gone]){await dbase.doc(col+'/'+id).delete();S.gone=S.gone.filter(x=>x!==id)}
+    for(const p of S.packs.filter(p=>p.dirty)){const t=p.text,n=p.name;await dbase.doc(col+'/'+p.id).set({name:n,text:t,at:p.at||0});if(p.text===t&&p.name===n)delete p.dirty}
+    saveOK=true;
+  }catch{saveOK=false}
+  save();if(S.view==='home')drawPacks();
+}
+function put(name,text,id){
+  let p=S.packs.find(x=>x.id===id);
+  if(!p){p={id:id||'pk'+uid(),at:Date.now()};S.packs.push(p);S.gone=S.gone.filter(x=>x!==id)}
+  Object.assign(p,{name,text,dirty:1});delete S.hands[p.id];save();push();return p;
+}
+async function connect(){
+  const C=window.claude;if(!C?.use){sample=null;return}
+  C.use('sample').then(s=>{sample=s||null}).catch(()=>{sample=null}).then(()=>{if(S.view==='ai'&&!S.draft?.made&&!busy){const b=$('[data-a=make]'),n=$('#stage [role=status]');if(b)b.disabled=!sample;if(n&&!note)n.textContent=sample?'':'Claude isn\'t available here. Open this page in the Claude app while signed in, or type a list instead.'}});
+  try{
+    const [d,u]=await Promise.all([C.use('db'),C.use('user')]);const id=d&&u&&await u.id();if(!id){saveOK=false;return}
+    dbase=d;const path='data/users/'+id;
+    d.collection(path).onSnapshot(s=>{
+      if(s.metadata?.fromCache)return;
+      const on=new Map(s.docs.filter(x=>!S.gone.includes(x.id)).map(x=>[x.id,x.data()]).filter(([,v])=>v&&typeof v.text==='string'));
+      const keep=S.packs.filter(p=>p.dirty||on.has(p.id)).map(p=>{const v=on.get(p.id);return p.dirty||!v?p:{id:p.id,name:String(v.name),text:v.text,at:+v.at||0}});
+      for(const [i,v] of on)if(!keep.some(p=>p.id===i))keep.push({id:i,name:String(v.name),text:v.text,at:+v.at||0});
+      S.packs=keep.sort((a,b)=>(a.at||0)-(b.at||0));save();
+      if(!col){col=path;push()}
+      if(S.view==='home')drawPacks();
+    },()=>{saveOK=false;if(S.view==='home')drawPacks()});
+  }catch{saveOK=false}
+}
+async function make(){
+  const topic=(S.draft.topic||'').trim();if(!topic){note='Type a topic first.';return render()}
+  busy=true;note='';render();ctl=new AbortController;const mine=ctl;
+  try{
+    const r=await sample.json(`Make a word pack for the party game "Imposter" (also called Undercover). Most players secretly get one word and the imposter gets a different word from the same group. Everyone gives a one-line clue, then votes.
+
+Topic, typed by the player: ${JSON.stringify(topic)}
+
+Return only JSON: {"name": string, "groups": [{"hint": string, "pairs": [[string, string]]}]}
+- name: 1 to 3 words for the pack.
+- 12 groups of 4 pairs each. If the topic is too narrow for that, make fewer groups, but at least 4.
+- The two words inside a pair are near-twins, very hard to tell apart from clues: like Coffee and Latte.
+- Different pairs in the same group are only similar at a MEDIUM level: like Coffee and Tea, or Coffee and Hot chocolate.
+- Use words most people who know the topic would recognise and could give clues about. Each word is 1 to 3 words long.
+- hint: the group's category in 1 to 4 words. It must not contain any of the words.
+- No word appears twice. No commas or colons in any string. Real, accurate names only. Suitable for teenagers.`,{modelTier:'default',cache:false,signal:mine.signal});
+    if(mine!==ctl)return;
+    const cl=s=>String(s??'').replace(/[,:\n]+/g,' ').replace(/\s+/g,' ').trim().slice(0,40),seen=new Set;
+    const arr=a=>Array.isArray(a)?a:[],lines=arr(r?.groups).map(g=>{const c=arr(g?.pairs).map(p=>arr(p).map(cl).filter(x=>x&&!seen.has(x.toLowerCase())&&seen.add(x.toLowerCase()))).filter(p=>p.length);return c.length>1?(cl(g.hint)||'Hint')+': '+c.map(p=>p.join(' / ')).join(', '):''}).filter(Boolean);
+    if(!lines.length)throw{code:'empty'};
+    S.draft={made:put(cl(r.name)||topic.slice(0,40),lines.join('\n')).id};
+  }catch(e){if(mine!==ctl)return;note=e?.code==='rate_limited'?'You\'ve hit your Claude limit for now. Try again later, or type a list.':e?.code==='not_granted'?'Claude needs your permission to make packs. Tap Make the pack and allow it.':'Claude couldn\'t make that pack. Try again, or word the topic differently.'}
+  busy=false;ctl=null;save();if(S.view==='ai')go('ai');
+}
+
+// ---------- Hold to see your word ----------
+// Android vibrates. iPhones have no web vibration, so this flips a hidden iOS switch, which ticks on some iOS versions.
+const lab=document.createElement('label');lab.innerHTML='<input type="checkbox" switch tabindex="-1">';lab.style.display='none';lab.ariaHidden='true';document.body.append(lab);
+const buzz=()=>{try{navigator.vibrate?navigator.vibrate(35):lab.click()}catch{}};
+let H=null;
+const letGo=()=>{if(!H)return;clearTimeout(H.t);H.box.classList.remove('holding');const h=H;H=null;return h};
+document.addEventListener('pointerdown',e=>{
+  const el=e.target.closest('[data-hold]');if(!el||e.button||!e.isPrimary||Date.now()<hush)return;
+  letGo();const box=el.closest('.secret');box.classList.remove('early');box.classList.add('holding');try{navigator.vibrate?.(8)}catch{}
+  H={box,x:e.clientX,y:e.clientY,t:setTimeout(()=>{H.done=1;buzz();A.show()},800)};
+});
+document.addEventListener('pointermove',e=>{if(H&&!H.done&&Math.hypot(e.clientX-H.x,e.clientY-H.y)>60)letGo()});
+document.addEventListener('pointercancel',letGo);
+document.addEventListener('pointerup',()=>{const h=letGo();if(!h)return;if(h.done){if(!navigator.vibrate)buzz()}else h.box.classList.add('early')});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.secret'))e.preventDefault()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-hold]')&&!e.detail&&open&&!shown&&Date.now()>hush)A.show()}); // keyboard and screen readers
+
+// ---------- How to play ----------
+const mc=(k,t,w,odd)=>`<div class="mc ${odd?'odd':''}">${face(k,odd,t)}${w}</div>`,tl=k=>`<div class="tl">${ic(k,36)}</div>`;
+const HOW=[
+[0,'Find the imposter',()=>mc(0,5,'Coffee')+mc(5,5,'Tea',1)+mc(11,0,'Coffee'),'<p>Everyone gets the same secret word except the imposter. Theirs is close, but not the same. Listen to the clues and work out who it is.</p>'],
+[1,'Add your players',()=>[0,3,8,12].map(k=>face(k,0,1)).join(''),'<p>Set how many are playing, from 3 to 16, and type their names. Tap a face to pick a different one and change its colors.</p>'],
+[2,'Pick your packs',()=>['food','games','movies','sports','marvel'].map(tl).join(''),'<p>Turn packs on or off in the Packs tab. Open one to see, change or add words. You can also type your own list, or give Claude a topic.</p>'],
+[3,'Look in secret',()=>`<div class="orb" style="width:180px">${face(1,0,3).replace('<svg','<svg style="width:70%"')}<svg class="ring" viewBox="0 0 100 100" style="position:absolute;inset:0;width:100%;transform:rotate(-90deg)"><circle class="tr" cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="46" pathLength="1" stroke-dasharray=".7 1"/></svg></div>`,'<p>Tap Deal the words and pass the phone. Tap your name, then hold to see your word. It hides after 8 seconds.</p><p>If you don\'t know the word, tap "I don\'t know this word" and everyone gets new ones.</p>'],
+[4,'Give clues',()=>`<div class="say">I need it every morning.</div>${face(9,0,4)}`,'<p>The app picks who goes first. Go around the circle and say one clue about your word. Too obvious helps the imposter. Too vague makes you look guilty.</p>'],
+[0,'Vote out loud',()=>[2,6,15].map(k=>face(k,0,0)).join(''),'<p>Talk it over, then everyone points at who they think it is. This part is all you. The app stays out of it.</p>'],
+[2,'Reveal and score',()=>face(13,1,2)+tl('caught')+tl('away'),'<p>Tap Reveal the imposter, then say if they were caught.</p><p><b>Caught:</b> everyone else gets 1 point.<br><b>Got away:</b> the imposter gets 2.</p>'],
+[1,'Change the rules',()=>'','<ul><li><b>What the imposter sees</b>A similar word, or just a hint. You pick if they know it\'s them.</li><li><b>How close the words are</b>Easy, Medium or Hard.</li><li><b>How many imposters</b>1 to 3, or a secret number.</li><li><b>Extras</b>Play to a winning score, or give a caught imposter a last chance.</li></ul><p>It\'s all in the Settings tab.</p>']];
+function how(){
+  const d=$('#how');let at=0;
+  d.innerHTML=`<div class="ht"><div class="bars" role="img" aria-label="Step 1 of ${HOW.length}">${HOW.map(()=>'<i></i>').join('')}</div><button id="hx" aria-label="Close">${ic('x',22)}</button></div><div class="hs" tabindex="0" aria-label="Steps">${HOW.map(([,t,v,b],i)=>`<section aria-label="Step ${i+1} of ${HOW.length}"><div class="hv" aria-hidden="true">${v()}</div><h2>${t}</h2>${b}</section>`).join('')}</div><div class="hf"><button class="btn two" id="hb">Back</button><button class="btn" id="hn">Next</button></div>`;
+  const s=$('#how .hs'),show=()=>{d.style.background=HEX[HOW[at][0]];document.querySelectorAll('#how .bars i').forEach((e,i)=>e.classList.toggle('on',i<=at));$('#how .bars').setAttribute('aria-label',`Step ${at+1} of ${HOW.length}`);$('#hb').hidden=!at;$('#hn').textContent=at===HOW.length-1?'Got it':'Next'};
+  const to=i=>s.scrollTo({left:i*s.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  s.onscroll=()=>{const i=Math.max(0,Math.min(HOW.length-1,Math.round(s.scrollLeft/s.clientWidth)));if(i!==at){at=i;show()}};
+  $('#hx').onclick=()=>d.close();$('#hb').onclick=()=>to(at-1);$('#hn').onclick=()=>at===HOW.length-1?d.close():to(at+1);
+  d.onkeydown=e=>{const m={ArrowRight:1,ArrowLeft:-1}[e.key];if(m){e.preventDefault();to(Math.max(0,Math.min(HOW.length-1,at+m)))}};
+  show();d.showModal();$('#hn').focus();
+}
+
+// ---------- Taps ----------
+const A={
+more(){if(S.players.length<16)addP();save();drawPlayers();drawGame();drawScores()},
+less(){if(S.players.length>3)A.drop(S.players.at(-1).id)},
+tab(v){S.tab=v;save();drawTab();A.hidetoast();scrollTo(0,0)},
+undo(){const f=undo;A.hidetoast();if(f)f()},hidetoast(){clearTimeout(tt);undo=null;$('#toast').hidden=true},
+drop(id){const i=S.players.findIndex(p=>p.id===id),p=S.players[i],pts=S.scores[id]||0,name=nm(p),show=()=>{save();drawPlayers();drawGame();drawScores()};
+  S.players.splice(i,1);delete S.scores[id];show();
+  if(p.name.trim()||pts)toast(`${name} removed${pts?` with ${pts} point${pts>1?'s':''}`:''}`,()=>{if(S.players.length<16){S.players.splice(Math.min(i,S.players.length),0,p);if(pts)S.scores[id]=pts;show()}});else A.hidetoast()},
+mode(v){S.mode=v;save();drawGame();$(`[data-a=mode][data-v=${v}]`).focus({preventScroll:true})},
+how(){how()},home(){go('home')},
+redeal(){ask('Get new words?','Everyone gets a new word and a new imposter gets picked. Pass the phone around again.','Get new words',()=>{S.round=null;if(!live().length)return go('home');deal();toast('New words are ready. Everyone, look again.')},'deal')},
+goal(v){S.goal=+v;S.past=false;save();drawExtras();drawScores();$(`[data-a=goal][data-v="${v}"]`).focus({preventScroll:true})},
+last(){S.last=!S.last;save();drawExtras()},
+openw(){S.round.open=true;save();redraw()},
+guess(v,b){const r=S.round,p=b.dataset.p;(r.guess??={})[p]=v;save();redraw();if(settled())countUp();$(`[data-a=guess][data-v=${v}][data-p="${p}"]`)?.focus({preventScroll:true})},
+newgame(){S.scores={};S.played=0;S.past=false;if(live().length)deal();else go('home')},
+keepon(){S.past=true;if(live().length)deal();else go('home')},more(){S.past=true;S.tab='play';go('home')},
+me(v){S.me=v;go('me')},
+face(v){byId(S.me).k=+v;save();redraw();$(`[data-a=face][data-v="${v}"]`).focus({preventScroll:true})},
+fcol(v){byId(S.me).c=+v;save();redraw();$(`[data-a=fcol][data-v="${v}"]`).focus({preventScroll:true})},
+bcol(v){byId(S.me).b=+v;save();redraw();$(`[data-a=bcol][data-v="${v}"]`).focus({preventScroll:true})},
+look(v){S.pid=v;S.draft=null;go('pack')},
+word(v){
+  const [i,j,k]=v.split('.').map(Number),g=getP(S.pid).g,w=g[i].c[j][k];
+  form('Change word',`<div><label for="f-w">Word</label><input id="f-w" maxlength="40" value="${esc(w)}" autocomplete="off"></div>`,'Save',()=>{
+    const n=tidy($('#f-w').value);if(!n)return'Type a word, or remove it instead.';if(n===w)return;
+    if(n.toLowerCase()!==w.toLowerCase()&&inPack(g,n))return`${n} is already in this pack.`;change(g=>{g[i].c[j][k]=n},`Changed to ${n}`)},
+  'Remove this word',()=>{const lone=g[i].c.flat().length<3;change(g=>{const x=g[i];x.c[j].splice(k,1);x.c=x.c.filter(c=>c.length);if(x.c.flat().length<2)g.splice(i,1)},lone?`${w} removed, and its group with it. A group needs 2 words.`:`${w} removed`)});
+},
+addw(v){
+  const i=+v,g=getP(S.pid).g;
+  form('Add a word',`<div><label for="f-w">Word</label><input id="f-w" maxlength="40" autocomplete="off" autocapitalize="words"></div><div><label for="f-t">Near-twin of (for Hard)</label><select id="f-t"><option value="-1">Nothing, it's its own thing</option>${g[i].c.map((c,j)=>`<option value="${j}">${esc(c.join(' / '))}</option>`).join('')}</select></div>`,'Add word',()=>{
+    const n=tidy($('#f-w').value),t=+$('#f-t').value;if(!n)return'Type a word first.';if(inPack(g,n))return`${n} is already in this pack.`;change(g=>{t<0?g[i].c.push([n]):g[i].c[t].push(n)},`${n} added`)});
+},
+group(v){
+  const i=+v,g=getP(S.pid).g[i];
+  form('Edit group',`<div><label for="f-h">Hint</label><input id="f-h" maxlength="40" value="${esc(g.h)}" autocomplete="off"><p class="soft">In "just a hint" mode, this is all the imposter sees.</p></div>`,'Save',()=>{
+    const n=tidy($('#f-h').value).replace(/:/g,' ').trim();if(!n)return'Type a hint.';if(n!==g.h)change(g=>{g[i].h=n;delete g[i].l},`Hint changed to ${n}`)},
+  'Remove this group',()=>change(g=>g.splice(i,1),`${g.h} and its ${g.c.flat().length} words removed`));
+},
+addg(){
+  form('Add a group',`<div><label for="f-h">Hint</label><input id="f-h" maxlength="40" placeholder="Hot drink" autocomplete="off" autocapitalize="sentences"></div><div><label for="f-ws">Words, split by commas</label><textarea id="f-ws" style="min-height:110px" placeholder="Coffee / Latte, Tea, Hot chocolate"></textarea><p class="soft">Join near-twins with a slash.</p></div>`,'Add group',()=>{
+    const n=tidy($('#f-h').value).replace(/:/g,' ').trim();if(!n)return'Type a hint.';
+    const have=getP(S.pid).g,x=parse(n+': '+$('#f-ws').value.replace(/\n+/g,', '),n)[0];if(!x||x.l)return'Add at least two different words.';
+    const d=x.c.flat().find(w=>inPack(have,w));if(d)return`${d} is already in this pack.`;
+    change(g=>g.push({h:n,f:g.length?g.at(-1).f:0,c:x.c}),`${n} added`)});
+},
+orig(){ask(`Reset ${esc(getP(S.pid).name)}?`,'This throws out your changes and brings back the original words.','Reset pack',()=>{unedit(S.pid);redraw()})},
+diff(v){S.diff=v;save();drawGame();$(`[data-a=diff][data-v=${v}]`).focus({preventScroll:true})},
+count(v){S.count=v==='r'?'r':+v;save();drawGame();$(`[data-a=count][data-v="${v}"]`).focus({preventScroll:true})},
+size(v){S.size=+v;save();drawStyle();$(`[data-a=size][data-v="${v}"]`).focus({preventScroll:true})},
+tilt(v){S.tilt=v;save();drawStyle();$(`[data-a=tilt][data-v="${v}"]`).focus({preventScroll:true})},
+pack(v){S.off=S.off.includes(v)?S.off.filter(x=>x!==v):[...S.off,v];save();drawPacks();$(`[data-a=pack][data-v="${v}"]`)?.focus({preventScroll:true})},
+all(){const ids=every().map(p=>p.id);S.off=ids.every(i=>!S.off.includes(i))?ids:[];save();drawPacks()},
+reset(){ask('Reset the scores?',`This clears the points for all ${S.players.length} players. You can't undo this.`,'Reset scores',()=>{S.scores={};S.played=0;S.past=false;save();drawScores()})},
+deal,
+open(v){open=v;shown=peek=false;secret()},
+show(){calm();shown=peek=true;secret();let n=8;tickT=setInterval(()=>{const e=$('#left');if(e)e.textContent=Math.max(1,--n)},1000);hideT=setTimeout(()=>{if(open&&shown)cover()},8000)},
+close(){if(peek)return A.hide();calm();open=null;$('#over').innerHTML=''},
+hide(){const r=S.round;const was=r.seen.length;if(!r.seen.includes(open))r.seen.push(open);shown=false;
+  go(r.seen.length>=S.players.length&&was<S.players.length?'talk':'deal');hush=Date.now()+350},
+talk(){go('talk')},again(){go('deal')},reveal(){fresh=true;go('reveal');setTimeout(()=>{if(S.view==='reveal')buzz()},1250)},
+end(){const f=()=>{S.round=null;go('home')};S.round.seen.length?ask('End this round?','Everyone\'s words get thrown out and nobody scores. Your players and total points stay.','End round',f,'x'):f()},
+leave(){settled()?A.setup():ask('Leave without scoring?','You haven\'t said if the imposter was caught, so nobody gets points this round.','Leave',()=>{S.round=null;S.tab='play';go('home')},'x')},
+skip(){const was=JSON.stringify([S.round,S.used,S.recent,S.hands]);S.round=null;if(live().length)deal();else go('home');toast('Round skipped, no points',()=>{[S.round,S.used,S.recent,S.hands]=JSON.parse(was);go('reveal')})},
+res(v,b){const r=S.round,p=b.dataset.p;r.res[p]=v;save();const y=scrollY;render();scrollTo(0,y);if(settled())countUp();$(`[data-a=res][data-v=${v}][data-p="${p}"]`).focus({preventScroll:true})},
+next(){const w=won();commit();if(w){fresh=true;return go('win')}if(live().length)deal();else go('home')},setup(){const w=won();commit();if(w){fresh=true;return go('win')}S.tab='play';go('home')},
+list(){S.draft={name:'',text:'',was:''};go('list')},
+ai(){S.draft={topic:''};note='';go('ai')},
+edit(v){const p=S.packs.find(x=>x.id===v);if(p){S.draft={id:p.id,name:p.name,text:p.text,was:p.name+p.text};go('list')}},
+back(){const d=S.draft;if(S.view==='list'&&d&&d.name+d.text!==d.was)return ask('Leave without saving?','The changes to this pack will be lost.','Leave',()=>{S.draft=null;go('home')},'x');if(ctl){const c=ctl;ctl=null;busy=false;c.abort()}S.draft=null;note='';go('home')},
+savelist(){const d=S.draft,n=d.name.trim();const bad=!n?'Give the pack a name.':!parse(d.text,n).length?'Add at least two different words.':'';if(bad){$('#d-err').textContent=bad;$(n?'#d-text':'#d-name').focus();return}put(n,d.text,d.id);S.draft=null;go('home')},
+del(){const id=S.draft.id,p=S.packs.find(p=>p.id===id);ask(`Delete ${esc(p.name)}?`,`This removes the pack and its ${nWords(parse(p.text,p.name))} words. You can't undo this.`,'Delete pack',()=>{S.packs=S.packs.filter(p=>p.id!==id);S.off=S.off.filter(x=>x!==id);S.gone.push(id);S.draft=null;go('home');push()})},
+make
+};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b||b.disabled||Date.now()<hush)return;
+  if(b.dataset.sure&&!b.dataset.ok){const t=b.textContent;b.dataset.ok=1;b.textContent=b.dataset.sure;hush=Date.now()+300;setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent=t}},3500);return}
+  delete b.dataset.ok;
+  A[b.dataset.a](b.dataset.v,b);
+});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.p){byId(t.dataset.p).name=t.value;drawDup()}
+  else if(t.id==='d-name')S.draft.name=t.value;else if(t.id==='d-text'){S.draft.text=t.value;tally()}else if(t.id==='d-topic')S.draft.topic=t.value;
+  save();
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&open&&!shown)A.close();
+  if(e.key!=='Enter')return;
+  if(e.target.id==='d-topic'){e.preventDefault();if(sample&&!busy)make()}
+  else if(e.target.dataset?.p&&e.target.tagName==='INPUT'){e.preventDefault();const all=[...document.querySelectorAll('#players input')],at=all.indexOf(e.target),n=at<0?null:all[at+1];n?n.focus():e.target.blur()}
+});
+
+// ---------- Start: pick up exactly where it was left, always with the cards face down ----------
+function start(d){
+  let o=d&&d.players?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(o&&Array.isArray(o.players))S={...S,...o};
+  const u=new Set;for(const p of S.players){let k=(+p.k||0)%16;for(let i=0;u.has(k)&&i<16;i++)k=(k+1)%16;u.add(k);p.k=k}
+  while(S.players.length<(o?3:6))addP();
+  if(!V[S.view]&&S.view!=='home'||(['deal','talk','reveal'].includes(S.view)&&!S.round)||(['list','ai'].includes(S.view)&&!S.draft)||(S.view==='pack'&&!getP(S.pid))||(S.view==='me'&&!byId(S.me)))S.view='home';
+  render();connect();
+}
+window.claude?.hot?.snapshot(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
