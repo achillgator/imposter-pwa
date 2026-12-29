@@ -1,7 +1,7 @@
 // The service worker: a small script the browser keeps, which serves the game from the phone when there's no internet.
 //
 // CHANGE THIS NUMBER EVERY TIME YOU CHANGE ANY FILE. Phones only pick up an update when this file changes.
-const VERSION = 2;
+const VERSION = 3;
 
 // Other apps on the same github.io address share this storage, so only ever touch caches that start with PREFIX.
 const PREFIX = 'imposter-';
