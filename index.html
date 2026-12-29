@@ -45,6 +45,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .btn.two:focus-visible{box-shadow:var(--ring)}
 .ic{flex:none;display:inline-block;vertical-align:-.24em}.btn .ic,.seg .ic{margin-right:8px}
 .stack{display:grid;gap:12px}
+/* No scroll bars on touch screens. A mouse still needs them. */
+@media(pointer:coarse){*{scrollbar-width:none}*::-webkit-scrollbar{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
